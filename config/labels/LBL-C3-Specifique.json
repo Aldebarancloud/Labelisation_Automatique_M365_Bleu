@@ -1,0 +1,28 @@
+{
+  "Name": "LBL-C3-Specifique",
+  "DisplayName": "Destinataires spécifiques",
+  "ParentId": "LBL-C3",
+  "Tooltip": "Très confidentiel et chiffré : l'auteur choisit les personnes autorisées ; filigrane ; « Ne pas transférer » dans Outlook.",
+  "Comment": "Lab — chiffrement défini par l'utilisateur et filigrane.",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#C62828"
+  },
+  "ApplyContentMarkingHeaderEnabled": true,
+  "ApplyContentMarkingHeaderText": "C3 - TRÈS CONFIDENTIEL — DESTINATAIRES SPÉCIFIQUES",
+  "ApplyContentMarkingHeaderAlignment": "Center",
+  "ApplyContentMarkingHeaderFontSize": 10,
+  "ApplyContentMarkingHeaderFontColor": "#C62828",
+  "ApplyWaterMarkingEnabled": true,
+  "ApplyWaterMarkingText": "C3 - TRÈS CONFIDENTIEL",
+  "ApplyWaterMarkingLayout": "Diagonal",
+  "ApplyWaterMarkingFontSize": 48,
+  "ApplyWaterMarkingFontColor": "#C62828",
+  "EncryptionEnabled": true,
+  "EncryptionProtectionType": "UserDefined",
+  "EncryptionPromptUser": true,
+  "EncryptionDoNotForward": true
+}

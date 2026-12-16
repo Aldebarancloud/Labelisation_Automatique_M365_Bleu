@@ -1,0 +1,24 @@
+{
+  "Name": "LBL-C3-Marquage",
+  "DisplayName": "Marquage uniquement",
+  "ParentId": "LBL-C3",
+  "Tooltip": "Très confidentiel, signalé par un en-tête et un filigrane, sans chiffrement.",
+  "Comment": "Lab — sous-étiquette sans chiffrement (profils marquage-seul et complet).",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#C62828"
+  },
+  "ApplyContentMarkingHeaderEnabled": true,
+  "ApplyContentMarkingHeaderText": "C3 - TRÈS CONFIDENTIEL",
+  "ApplyContentMarkingHeaderAlignment": "Center",
+  "ApplyContentMarkingHeaderFontSize": 10,
+  "ApplyContentMarkingHeaderFontColor": "#C62828",
+  "ApplyWaterMarkingEnabled": true,
+  "ApplyWaterMarkingText": "C3 - TRÈS CONFIDENTIEL",
+  "ApplyWaterMarkingLayout": "Diagonal",
+  "ApplyWaterMarkingFontSize": 48,
+  "ApplyWaterMarkingFontColor": "#C62828"
+}

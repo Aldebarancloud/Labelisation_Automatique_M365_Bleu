@@ -1,0 +1,36 @@
+{
+  "Global": {
+    "description": "Microsoft 365 public",
+    "compliance": {
+      "connectionUri": "https://ps.compliance.protection.outlook.com/powershell-liveid/",
+      "authorizationEndpointUri": "https://login.microsoftonline.com/organizations",
+      "verified": true
+    },
+    "exchange": {
+      "connectionUri": "https://outlook.office365.com/powershell-liveid/",
+      "authorizationEndpointUri": "https://login.microsoftonline.com/organizations",
+      "verified": true
+    },
+    "portals": {
+      "purview": "https://purview.microsoft.com"
+    }
+  },
+  "Bleu": {
+    "description": "Bleu, cloud de confiance (SecNumCloud)",
+    "compliance": {
+      "connectionUri": "https://ps.compliance.protection.sovcloud.fr/powershell-liveid/",
+      "authorizationEndpointUri": "https://login.sovcloud-identity.fr/organizations",
+      "verified": false,
+      "note": "URI de Security & Compliance PowerShell non publiée : valeur déduite du modèle des autres clouds. À confirmer auprès de Bleu, ou à remplacer par -ComplianceConnectionUri."
+    },
+    "exchange": {
+      "connectionUri": "https://outlook.sovcloud.fr/PowerShell-LiveID",
+      "authorizationEndpointUri": "https://login.sovcloud-identity.fr/organizations",
+      "verified": false,
+      "note": "Valeur relevée dans un retour d'utilisateur de Bleu (projet Maester, issue 2365), pas dans une documentation officielle."
+    },
+    "portals": {
+      "purview": "à confirmer auprès de Bleu"
+    }
+  }
+}

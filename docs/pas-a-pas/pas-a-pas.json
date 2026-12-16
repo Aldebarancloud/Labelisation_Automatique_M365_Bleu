@@ -1,0 +1,577 @@
+{
+  "sujets": [
+    {
+      "id": "P01",
+      "titre": "Préparer le tenant",
+      "objectif": "Vérifier licences, audit, étiquettes pour SharePoint et OneDrive, site du lab et comptes avant de déployer.",
+      "tests": [
+        "T01"
+      ],
+      "comptes": [
+        "Administrateur"
+      ],
+      "documents": [],
+      "etapes": [
+        {
+          "action": "Vérifier la licence des comptes pilotes et de l'administrateur : Microsoft 365 E5, E5 Compliance ou Information Protection & Governance (centre d'administration, Licences).",
+          "attendu": "Licence présente ; sans elle, les pages et cmdlets d'étiquetage automatique sont absentes.",
+          "capture": true
+        },
+        {
+          "action": "Créer le site SharePoint du lab (site d'équipe « LabEtiquetage » par exemple) et noter son adresse.",
+          "attendu": "Site créé ; seuls les comptes de test y ont accès.",
+          "capture": true
+        },
+        {
+          "action": "Vérifier que les étiquettes sont activées pour SharePoint et OneDrive : Connect-SPOService puis (Get-SPOTenant).EnableAIPIntegration, ou la bannière du portail Purview.",
+          "attendu": "Valeur True ; sinon Set-SPOTenant -EnableAIPIntegration $true (réglage du tenant entier, à décider hors du lab).",
+          "capture": true
+        },
+        {
+          "action": "Lancer ./scripts/Test-AutoLabelTenant.ps1 -Auth Existing -OrganizationDomain <domaine> -SharePointSiteUrl <site du lab>.",
+          "attendu": "Aucune ligne en Échec. « À vérifier » sur les objets que le déploiement créera.",
+          "capture": true
+        },
+        {
+          "action": "Ajouter les comptes A et B à GRP-LBL-Pilote (s'il existe déjà, par le lab manuel) ; garder un compte hors pilote H.",
+          "attendu": "Membres visibles dans le contrôle (ligne Groupe).",
+          "capture": false
+        }
+      ],
+      "video": {
+        "id": "V01",
+        "duree": "2 min",
+        "plan": [
+          "Licences des comptes de test",
+          "Site SharePoint du lab",
+          "Contrôle EnableAIPIntegration",
+          "Sortie de Test-AutoLabelTenant.ps1"
+        ]
+      },
+      "attention": [
+        "La simulation exige le journal d'audit unifié : s'il vient d'être activé, attendre quelques heures.",
+        "Si le lab manuel est déjà déployé, ses étiquettes et son groupe sont réutilisés tels quels."
+      ]
+    },
+    {
+      "id": "P02",
+      "titre": "Déployer et tester le type d'information sensible",
+      "objectif": "Déployer le lab en simulation puis vérifier que « LAB - Code projet sensible » reconnaît les codes projet.",
+      "tests": [
+        "T02",
+        "T03"
+      ],
+      "comptes": [
+        "Administrateur"
+      ],
+      "documents": [
+        "Compte-rendu-projet-ORION.docx",
+        "Note-de-service.docx"
+      ],
+      "etapes": [
+        {
+          "action": "./scripts/Deploy-AutoLabeling.ps1 -Auth Existing -OrganizationDomain <domaine> -SharePointSiteUrl <site du lab> (sans -Apply).",
+          "attendu": "Simulation : lignes « À créer » ou « Existant », aucun Échec ; rapport Markdown produit.",
+          "capture": true
+        },
+        {
+          "action": "Relancer avec -Apply.",
+          "attendu": "Type sensible, trois stratégies POL-ALB-* et leurs règles « Créé » ; rappel des délais en fin d'exécution.",
+          "capture": true
+        },
+        {
+          "action": "Portail Purview > Classification des données > Classificateurs > Types d'informations sensibles : ouvrir « LAB - Code projet sensible ».",
+          "attendu": "Le type apparaît (jusqu'à une heure après l'import) avec ses deux modèles (confiance 75 et 85).",
+          "capture": true
+        },
+        {
+          "action": "Bouton Tester : déposer Compte-rendu-projet-ORION.docx.",
+          "attendu": "Correspondance PRJ-ORIO-2027, confiance élevée (le mot « projet » est à proximité).",
+          "capture": true
+        },
+        {
+          "action": "Tester de nouveau avec Note-de-service.docx.",
+          "attendu": "Aucune correspondance.",
+          "capture": true
+        },
+        {
+          "action": "./scripts/Get-AutoLabelInventory.ps1 -Auth Existing -OutputPath ./preuves",
+          "attendu": "Trois stratégies en TestWithoutNotifications, sept règles, type présent.",
+          "capture": false
+        }
+      ],
+      "video": {
+        "id": "V02",
+        "duree": "2 min",
+        "plan": [
+          "Déploiement en simulation puis -Apply",
+          "Type personnalisé dans le portail",
+          "Test avec le compte rendu",
+          "Test avec la note de service"
+        ]
+      },
+      "attention": [
+        "Pour modifier le type, incrémentez <Version> dans le XML puis relancez avec -UpdateExisting : sans nouvelle version, le service refuse la mise à jour.",
+        "Les stratégies sont en simulation : rien n'est encore étiqueté par le service."
+      ]
+    },
+    {
+      "id": "P03",
+      "titre": "Configurer l'étiquetage automatique dans Office",
+      "objectif": "Ajouter aux sous-étiquettes « Marquage uniquement » les conditions qui déclenchent la recommandation (C2) ou l'application automatique (C3) dans Word, Excel, PowerPoint et Outlook.",
+      "tests": [
+        "T04"
+      ],
+      "comptes": [
+        "Administrateur"
+      ],
+      "documents": [],
+      "etapes": [
+        {
+          "action": "Portail Purview > Protection des informations > Étiquettes de confidentialité > C2 - Confidentiel > Marquage uniquement (LBL-C2-Marquage) > Modifier l'étiquette ; avancer jusqu'à la page « Étiquetage automatique pour les fichiers et les e-mails ».",
+          "attendu": "Page affichée avec l'option d'étiquetage automatique.",
+          "capture": true
+        },
+        {
+          "action": "Activer l'option, Ajouter une condition > Le contenu contient > Types d'informations sensibles : Credit Card Number, International Banking Account Number (IBAN), France Social Security Number (INSEE), France Passport Number, nombre d'instances 1 et plus, « l'un de ces éléments ».",
+          "attendu": "Quatre types listés, reliés par OU.",
+          "capture": true
+        },
+        {
+          "action": "Lorsque le contenu correspond : « Recommander à l'utilisateur d'appliquer l'étiquette » ; message : texte de 03-configuration.md. Terminer l'assistant sans créer de stratégie d'étiquetage automatique (elles existent déjà).",
+          "attendu": "Étiquette enregistrée ; l'assistant propose de créer une stratégie : ne pas le faire.",
+          "capture": true
+        },
+        {
+          "action": "Même opération pour C3 - Très confidentiel > Marquage uniquement (LBL-C3-Marquage) : LAB - Code projet sensible (1 et plus) OU France Social Security Number (INSEE) (10 et plus) ; « Appliquer automatiquement l'étiquette ».",
+          "attendu": "Étiquette enregistrée.",
+          "capture": true
+        },
+        {
+          "action": "Relancer ./scripts/Get-AutoLabelInventory.ps1 ; attendre la propagation vers Office (fermer et rouvrir les applications).",
+          "attendu": "Lignes « Conditions Office » à Présent pour les deux étiquettes.",
+          "capture": true
+        }
+      ],
+      "video": {
+        "id": "V03",
+        "duree": "2 min 30",
+        "plan": [
+          "Modification de LBL-C2-Marquage",
+          "Choix des quatre types",
+          "Mode recommandé et message",
+          "Même opération pour C3 en automatique",
+          "Inventaire : conditions présentes"
+        ]
+      },
+      "attention": [
+        "Security & Compliance PowerShell ne documente pas le format de ces conditions : elles se configurent dans le portail, le dépôt les décrit et vérifie leur présence.",
+        "Ne jamais mettre de condition sur une étiquette parente (C2 - Confidentiel, C3 - Très confidentiel) : elle ne serait jamais appliquée.",
+        "Le type personnalisé doit être importé (P02) avant d'être sélectionnable."
+      ]
+    },
+    {
+      "id": "P04",
+      "titre": "Recommandation dans Word et Outlook",
+      "objectif": "Constater qu'un contenu à données personnelles ou bancaires déclenche une recommandation C2, que l'utilisateur accepte ou ignore.",
+      "tests": [
+        "T05",
+        "T10"
+      ],
+      "comptes": [
+        "Compte pilote A"
+      ],
+      "documents": [
+        "Fiche-client.docx",
+        "Dossier-salarie.docx",
+        "Courriels.md (M6)"
+      ],
+      "etapes": [
+        {
+          "action": "Compte A, Word (bureau) : ouvrir une copie de Fiche-client.docx et modifier une ligne.",
+          "attendu": "C1 - Interne s'applique par défaut (selon la version d'Office pour un document existant), puis un bandeau recommande C2 - Confidentiel > Marquage uniquement.",
+          "capture": true
+        },
+        {
+          "action": "Cliquer « Afficher le contenu sensible ».",
+          "attendu": "Le volet Éditeur parcourt l'IBAN et le numéro de carte détectés.",
+          "capture": true
+        },
+        {
+          "action": "Accepter la recommandation (« Appliquer la sensibilité »).",
+          "attendu": "C2 - Confidentiel > Marquage uniquement appliquée ; en-tête et pied de page C2.",
+          "capture": true
+        },
+        {
+          "action": "Ouvrir une copie de Dossier-salarie.docx, ignorer la recommandation.",
+          "attendu": "Le document garde son étiquette actuelle (C1 par défaut) ; la recommandation pourra réapparaître à la prochaine modification.",
+          "capture": true
+        },
+        {
+          "action": "Outlook, nouveau message : coller le numéro de sécurité sociale du modèle M6.",
+          "attendu": "Recommandation C2 avant l'envoi.",
+          "capture": true
+        }
+      ],
+      "video": {
+        "id": "V04",
+        "duree": "2 min",
+        "plan": [
+          "Fiche client ouverte, bandeau de recommandation",
+          "Afficher le contenu sensible",
+          "Acceptation et marquages",
+          "Recommandation dans Outlook"
+        ]
+      },
+      "attention": [
+        "Une recommandation n'apparaît pas si le contenu porte déjà une étiquette plus sensible.",
+        "Les numéros des documents sont fictifs, calculés pour passer les contrôles (Luhn, modulo 97) : ne les remplacez pas par des données réelles."
+      ]
+    },
+    {
+      "id": "P05",
+      "titre": "Application automatique dans Office",
+      "objectif": "Constater que C3 s'applique seule sur un code projet ou un fichier de masse, qu'elle remplace l'étiquette par défaut mais jamais un choix manuel.",
+      "tests": [
+        "T06",
+        "T07",
+        "T08",
+        "T09"
+      ],
+      "comptes": [
+        "Compte pilote A"
+      ],
+      "documents": [
+        "Compte-rendu-projet-ORION.docx",
+        "Export-RH.xlsx",
+        "Comite-strategique-ORION.pptx"
+      ],
+      "etapes": [
+        {
+          "action": "Ouvrir une copie de Compte-rendu-projet-ORION.docx, modifier, enregistrer.",
+          "attendu": "C3 - Très confidentiel > Marquage uniquement appliquée automatiquement, avec une notification ; en-tête et filigrane.",
+          "capture": true
+        },
+        {
+          "action": "Nouveau document (C1 par défaut) : saisir « Point sur le projet PRJ-TEST-0001 ».",
+          "attendu": "C1 est remplacée par C3 sans action de l'utilisateur.",
+          "capture": true
+        },
+        {
+          "action": "Nouveau document : choisir soi-même C0 - Public (justification), puis saisir le même code projet.",
+          "attendu": "Aucun changement : une étiquette choisie à la main n'est pas remplacée.",
+          "capture": true
+        },
+        {
+          "action": "Ouvrir des copies de Export-RH.xlsx et Comite-strategique-ORION.pptx, modifier, enregistrer.",
+          "attendu": "C3 appliquée automatiquement dans Excel (12 numéros de sécurité sociale) et PowerPoint (code projet).",
+          "capture": true
+        }
+      ],
+      "video": {
+        "id": "V05",
+        "duree": "2 min 30",
+        "plan": [
+          "Compte rendu : C3 automatique",
+          "Nouveau document : C1 remplacée",
+          "Choix manuel respecté",
+          "Excel et PowerPoint"
+        ]
+      },
+      "attention": [
+        "Avec l'étiquetage obligatoire, Office pourrait demander une étiquette avant que la condition ne se déclenche ; l'étiquette par défaut C1 du lab évite ce conflit.",
+        "Le déclenchement peut demander quelques secondes de saisie ou un enregistrement."
+      ]
+    },
+    {
+      "id": "P06",
+      "titre": "Lire la simulation des stratégies",
+      "objectif": "Suivre la simulation des trois stratégies POL-ALB-* et lire les éléments qu'elles étiquetteraient.",
+      "tests": [
+        "T12",
+        "T13",
+        "T14",
+        "T15"
+      ],
+      "comptes": [
+        "Administrateur",
+        "Compte pilote A",
+        "Compte hors pilote"
+      ],
+      "documents": [
+        "tous les documents de tests/documents"
+      ],
+      "etapes": [
+        {
+          "action": "Compte A : déposer les documents d'essai dans son OneDrive et dans le site du lab ; compte H : déposer Fiche-client.docx dans son OneDrive.",
+          "attendu": "Fichiers déposés ; ils doivent être fermés au moment de l'analyse.",
+          "capture": true
+        },
+        {
+          "action": "Si les fichiers ont été déposés après le déploiement : ./scripts/Set-AutoLabelMode.ps1 -Mode Simulation -Apply (connexion interactive).",
+          "attendu": "Simulation relancée pour les trois stratégies.",
+          "capture": true
+        },
+        {
+          "action": "Portail Purview > Protection des informations > Stratégies > Stratégies d'étiquetage automatique.",
+          "attendu": "Trois stratégies dans la section Simulation, « simulation en cours » puis terminée (jusqu'à 12 heures).",
+          "capture": true
+        },
+        {
+          "action": "Ouvrir POL-ALB-C2-DonneesPerso > Éléments à examiner.",
+          "attendu": "Fiche-client, Dossier-salarie, Export-RH (et Releve-bancaire si les PDF sont activés) ; aucun fichier du compte H.",
+          "capture": true
+        },
+        {
+          "action": "Ouvrir POL-ALB-C3-Fichiers > Éléments à examiner.",
+          "attendu": "Compte-rendu-projet-ORION, Export-RH, Comite-strategique-ORION.",
+          "capture": true
+        },
+        {
+          "action": "Exporter les résultats (avant toute modification de stratégie).",
+          "attendu": "Fichier CSV des correspondances conservé dans preuves/.",
+          "capture": false
+        }
+      ],
+      "video": {
+        "id": "V06",
+        "duree": "2 min",
+        "plan": [
+          "Liste des stratégies en simulation",
+          "Éléments à examiner de la stratégie C2",
+          "Éléments à examiner de la stratégie C3",
+          "Export"
+        ]
+      },
+      "attention": [
+        "Voir le contenu d'un élément exige le rôle Visionneuse de contenu de classification des données (Data Classification Content Viewer), que l'administrateur général n'a pas par défaut.",
+        "Toute modification d'une stratégie impose de relancer la simulation.",
+        "La simulation affiche le résultat d'une stratégie à la fois : Export-RH apparaît dans les deux ; en application, la plus sensible l'emporte."
+      ]
+    },
+    {
+      "id": "P07",
+      "titre": "Exchange : courriels étiquetés automatiquement",
+      "objectif": "Vérifier l'étiquetage des courriels envoyés par le groupe pilote, en simulation puis en application.",
+      "tests": [
+        "T12",
+        "T17"
+      ],
+      "comptes": [
+        "Compte pilote A",
+        "Compte pilote B",
+        "Compte hors pilote"
+      ],
+      "documents": [
+        "Courriels.md (M1 à M5)",
+        "Export-RH.xlsx"
+      ],
+      "etapes": [
+        {
+          "action": "Pendant la simulation : envoyer M1 à M5 depuis Outlook.",
+          "attendu": "Envoi normal (en simulation, rien n'est modifié).",
+          "capture": true
+        },
+        {
+          "action": "Après la simulation : Éléments à examiner de POL-ALB-C2-DonneesPerso et POL-ALB-C3-Messagerie.",
+          "attendu": "M1 dans la C2 ; M2 et M3 dans la C3 (M3 aussi dans la C2) ; ni M4 ni M5.",
+          "capture": true
+        },
+        {
+          "action": "Après le passage en application (P10) : renvoyer M1, ouvrir le message reçu par B.",
+          "attendu": "M1 porte C2 - Confidentiel > Tous les collaborateurs (repli : Marquage uniquement) ; en-tête C2 sur le message.",
+          "capture": true
+        },
+        {
+          "action": "Renvoyer M2 ; côté B, ouvrir le message.",
+          "attendu": "C3 > Destinataires spécifiques : Transférer, impression et copie indisponibles (repli : Marquage uniquement).",
+          "capture": true
+        },
+        {
+          "action": "Renvoyer M5 depuis le compte H.",
+          "attendu": "Aucune étiquette ajoutée : l'expéditeur n'est pas dans le groupe pilote.",
+          "capture": true
+        }
+      ],
+      "video": {
+        "id": "V07",
+        "duree": "2 min",
+        "plan": [
+          "Envoi de M1 et M2",
+          "Résultats de simulation",
+          "Message reçu en application, C2",
+          "Message C3 Ne pas transférer"
+        ]
+      },
+      "attention": [
+        "Exchange n'étiquette que les courriels envoyés ou reçus pendant que la stratégie tourne, jamais ceux déjà dans les boîtes.",
+        "Une pièce jointe sensible fait étiqueter le message, pas la pièce jointe.",
+        "Une étiquette choisie à la main par l'expéditeur n'est pas remplacée (option non activée dans le lab)."
+      ]
+    },
+    {
+      "id": "P08",
+      "titre": "OneDrive et SharePoint : fichiers au repos",
+      "objectif": "Vérifier l'étiquetage des fichiers déjà enregistrés, la priorité entre stratégies et le respect des étiquettes manuelles.",
+      "tests": [
+        "T18",
+        "T19",
+        "T20"
+      ],
+      "comptes": [
+        "Compte pilote A"
+      ],
+      "documents": [
+        "tous les documents de tests/documents"
+      ],
+      "etapes": [
+        {
+          "action": "Avant l'application : étiqueter à la main une copie de Fiche-client.docx en C1 - Interne et la déposer dans OneDrive.",
+          "attendu": "Fichier en C1 dans OneDrive.",
+          "capture": true
+        },
+        {
+          "action": "Après l'application (prévoir plusieurs heures) : bibliothèque OneDrive du compte A, afficher la colonne Sensibilité.",
+          "attendu": "Étiquettes conformes à la matrice de 06-recette.md ; la note de service reste sans étiquette.",
+          "capture": true
+        },
+        {
+          "action": "Ouvrir les propriétés d'Export-RH.xlsx.",
+          "attendu": "C3 - Très confidentiel : la stratégie la plus sensible l'emporte sur la C2.",
+          "capture": true
+        },
+        {
+          "action": "Ouvrir la copie étiquetée à la main.",
+          "attendu": "Elle reste en C1 - Interne.",
+          "capture": true
+        },
+        {
+          "action": "Même contrôle dans le site SharePoint du lab.",
+          "attendu": "Mêmes résultats ; aucun autre site concerné.",
+          "capture": true
+        },
+        {
+          "action": "Ouvrir Fiche-client.docx étiquetée par le service.",
+          "attendu": "Étiquette et chiffrement présents (profil complet) ; pas d'en-tête ajouté par le service.",
+          "capture": true
+        }
+      ],
+      "video": {
+        "id": "V08",
+        "duree": "2 min",
+        "plan": [
+          "Colonne Sensibilité OneDrive",
+          "Export-RH en C3",
+          "Étiquette manuelle conservée",
+          "Site SharePoint du lab"
+        ]
+      },
+      "attention": [
+        "Un fichier ouvert ou extrait au moment de l'analyse n'est pas étiqueté : il le sera à un passage suivant.",
+        "Les PDF ne sont traités que si leur prise en charge est activée pour le tenant."
+      ]
+    },
+    {
+      "id": "P09",
+      "titre": "Batterie de tests automatisée",
+      "objectif": "Laisser le client Purview Information Protection analyser tous les documents d'essai avec les conditions des étiquettes et comparer à la matrice, en une commande.",
+      "tests": [
+        "T11",
+        "T21"
+      ],
+      "comptes": [
+        "Administrateur (inventaire)",
+        "Compte pilote A (batterie)"
+      ],
+      "documents": [
+        "tous les documents de tests/documents"
+      ],
+      "etapes": [
+        {
+          "action": "Administrateur : ./scripts/Get-AutoLabelInventory.ps1 -Auth Existing -OutputPath ./preuves",
+          "attendu": "CSV inventaire-etiquettes-* (GUID des étiquettes) dans preuves/.",
+          "capture": true
+        },
+        {
+          "action": "Poste Windows, compte A : installer le client Microsoft Purview Information Protection.",
+          "attendu": "Module PurviewInformationProtection disponible dans Windows PowerShell.",
+          "capture": false
+        },
+        {
+          "action": "powershell.exe -File .\\scripts\\Invoke-AutoLabelTestBattery.ps1 -InventoryPath <CSV>",
+          "attendu": "B01 à B11 : documents à code projet et Export-RH en C3, note de service sans étiquette, étiquette manuelle conservée.",
+          "capture": true
+        },
+        {
+          "action": "30 à 90 minutes plus tard, après Connect-ExchangeOnline : relancer avec -AuditSince '<heure de début>'.",
+          "attendu": "B20 : événements d'étiquetage du compte A.",
+          "capture": true
+        }
+      ],
+      "video": {
+        "id": "V09",
+        "duree": "1 min 30",
+        "plan": [
+          "Inventaire",
+          "Lancement de la batterie",
+          "Résultats B01 à B11",
+          "Rapport Markdown"
+        ]
+      },
+      "attention": [
+        "Fiche-client et Dossier-salarie relèvent d'une recommandation : la ligne de commande peut ne pas l'appliquer ; la batterie accepte alors l'absence d'étiquette, jamais une autre.",
+        "Sur Bleu, la prise en charge du client Purview Information Protection est à confirmer (B01 le signale)."
+      ]
+    },
+    {
+      "id": "P10",
+      "titre": "Passer en application, suivre et revenir en arrière",
+      "objectif": "Activer les stratégies après examen de la simulation, suivre l'étiquetage, puis désactiver ou retirer le lab.",
+      "tests": [
+        "T16",
+        "T21",
+        "T22"
+      ],
+      "comptes": [
+        "Administrateur"
+      ],
+      "documents": [],
+      "etapes": [
+        {
+          "action": "./scripts/Set-AutoLabelMode.ps1 -Mode Enable -Auth Existing (sans -Apply), puis avec -Apply.",
+          "attendu": "Simulation : « À activer » ; application : « Activé » pour les trois stratégies.",
+          "capture": true
+        },
+        {
+          "action": "Portail Purview > Explorateur d'activités, activité « Étiquette de sensibilité appliquée », filtrer sur les comptes pilotes.",
+          "attendu": "Événements de fichiers et de courriels étiquetés automatiquement (60 à 90 minutes de délai).",
+          "capture": true
+        },
+        {
+          "action": "Pour arrêter : ./scripts/Set-AutoLabelMode.ps1 -Mode Disable -Auth Existing -Apply.",
+          "attendu": "Stratégies désactivées ; les étiquettes posées restent.",
+          "capture": true
+        },
+        {
+          "action": "Fin de lab : ./scripts/Remove-AutoLabeling.ps1 -Auth Existing -Apply (ajouter -IncludeLabels seulement si le lab manuel n'utilise plus les étiquettes).",
+          "attendu": "Règles, stratégies et type personnalisé supprimés ; relancer si une suppression attend la fin d'une autre.",
+          "capture": true
+        }
+      ],
+      "video": {
+        "id": "V10",
+        "duree": "1 min 30",
+        "plan": [
+          "Passage en application",
+          "Explorateur d'activités",
+          "Désactivation",
+          "Retrait"
+        ]
+      },
+      "attention": [
+        "Passer en application est un changement réel pour le groupe pilote : faites-le après lecture de la simulation, jamais d'office.",
+        "Les contenus étiquetés gardent leur étiquette et leur chiffrement après le retrait du lab."
+      ]
+    }
+  ]
+}

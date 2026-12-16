@@ -1,0 +1,141 @@
+{
+  "description": "Résultats attendus par document d'essai et par courriel. client = étiquetage dans Office (Set-FileLabel -AutoLabel pour la batterie) ; service = stratégies d'étiquetage automatique (profil complet ; entre parenthèses l'étiquette de repli du profil marquage-seul).",
+  "documents": [
+    {
+      "fichier": "Note-de-service.docx",
+      "contenu": "aucune donnée sensible",
+      "client": {
+        "mode": "Aucune",
+        "etiquette": null
+      },
+      "service": {
+        "strategie": null,
+        "etiquette": null,
+        "repli": null
+      }
+    },
+    {
+      "fichier": "Fiche-client.docx",
+      "contenu": "1 IBAN, 1 numéro de carte bancaire",
+      "client": {
+        "mode": "Recommend",
+        "etiquette": "LBL-C2-Marquage"
+      },
+      "service": {
+        "strategie": "POL-ALB-C2-DonneesPerso",
+        "etiquette": "LBL-C2-Collaborateurs",
+        "repli": "LBL-C2-Marquage"
+      }
+    },
+    {
+      "fichier": "Dossier-salarie.docx",
+      "contenu": "1 numéro de sécurité sociale, 1 numéro de passeport",
+      "client": {
+        "mode": "Recommend",
+        "etiquette": "LBL-C2-Marquage"
+      },
+      "service": {
+        "strategie": "POL-ALB-C2-DonneesPerso",
+        "etiquette": "LBL-C2-Collaborateurs",
+        "repli": "LBL-C2-Marquage"
+      }
+    },
+    {
+      "fichier": "Compte-rendu-projet-ORION.docx",
+      "contenu": "code projet PRJ-ORIO-2027",
+      "client": {
+        "mode": "Automatic",
+        "etiquette": "LBL-C3-Marquage"
+      },
+      "service": {
+        "strategie": "POL-ALB-C3-Fichiers",
+        "etiquette": "LBL-C3-Marquage",
+        "repli": "LBL-C3-Marquage"
+      }
+    },
+    {
+      "fichier": "Export-RH.xlsx",
+      "contenu": "12 numéros de sécurité sociale",
+      "client": {
+        "mode": "Automatic",
+        "etiquette": "LBL-C3-Marquage"
+      },
+      "service": {
+        "strategie": "POL-ALB-C3-Fichiers",
+        "etiquette": "LBL-C3-Marquage",
+        "repli": "LBL-C3-Marquage"
+      }
+    },
+    {
+      "fichier": "Comite-strategique-ORION.pptx",
+      "contenu": "code projet PRJ-ORIO-2027",
+      "client": {
+        "mode": "Automatic",
+        "etiquette": "LBL-C3-Marquage"
+      },
+      "service": {
+        "strategie": "POL-ALB-C3-Fichiers",
+        "etiquette": "LBL-C3-Marquage",
+        "repli": "LBL-C3-Marquage"
+      }
+    },
+    {
+      "fichier": "Releve-bancaire.pdf",
+      "contenu": "1 IBAN (PDF)",
+      "client": {
+        "mode": "NonApplicable",
+        "etiquette": null
+      },
+      "service": {
+        "strategie": "POL-ALB-C2-DonneesPerso",
+        "etiquette": "LBL-C2-Collaborateurs",
+        "repli": "LBL-C2-Marquage"
+      }
+    }
+  ],
+  "courriels": [
+    {
+      "id": "M1",
+      "contenu": "IBAN dans le corps",
+      "strategie": "POL-ALB-C2-DonneesPerso",
+      "etiquette": "LBL-C2-Collaborateurs",
+      "repli": "LBL-C2-Marquage"
+    },
+    {
+      "id": "M2",
+      "contenu": "code projet dans l'objet",
+      "strategie": "POL-ALB-C3-Messagerie",
+      "etiquette": "LBL-C3-Specifique",
+      "repli": "LBL-C3-Marquage"
+    },
+    {
+      "id": "M3",
+      "contenu": "Export-RH.xlsx en pièce jointe",
+      "strategie": "POL-ALB-C3-Messagerie",
+      "etiquette": "LBL-C3-Specifique",
+      "repli": "LBL-C3-Marquage"
+    },
+    {
+      "id": "M4",
+      "contenu": "rien de sensible",
+      "strategie": null,
+      "etiquette": null,
+      "repli": null
+    },
+    {
+      "id": "M5",
+      "contenu": "IBAN, expéditeur hors pilote",
+      "strategie": null,
+      "etiquette": null,
+      "repli": null
+    }
+  ],
+  "valeurs": {
+    "carte": "4970 1012 3456 7893",
+    "iban": "FR76 3000 4008 2300 0123 4567 819",
+    "iban_pdf": "FR76 1010 7001 7500 9876 5432 156",
+    "insee": "1840575112345 78",
+    "passeport": "18AB12345",
+    "code_projet": "PRJ-ORIO-2027"
+  }
+}

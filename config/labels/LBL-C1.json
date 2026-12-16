@@ -1,0 +1,18 @@
+{
+  "Name": "LBL-C1",
+  "DisplayName": "C1 - Interne",
+  "Tooltip": "Information réservée aux collaborateurs de l'organisation et à ses partenaires habituels.",
+  "Comment": "Lab labellisation manuelle — niveau C1. Pied de page, sans chiffrement.",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#1565C0"
+  },
+  "ApplyContentMarkingFooterEnabled": true,
+  "ApplyContentMarkingFooterText": "C1 - INTERNE",
+  "ApplyContentMarkingFooterAlignment": "Left",
+  "ApplyContentMarkingFooterFontSize": 8,
+  "ApplyContentMarkingFooterFontColor": "#1565C0"
+}

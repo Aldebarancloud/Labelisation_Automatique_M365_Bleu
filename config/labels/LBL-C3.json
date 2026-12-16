@@ -1,0 +1,13 @@
+{
+  "Name": "LBL-C3",
+  "DisplayName": "C3 - Très confidentiel",
+  "Tooltip": "Information la plus sensible de l'organisation. Choisissez un sous-niveau.",
+  "Comment": "Lab labellisation manuelle — niveau C3 (étiquette parente).",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#C62828"
+  }
+}

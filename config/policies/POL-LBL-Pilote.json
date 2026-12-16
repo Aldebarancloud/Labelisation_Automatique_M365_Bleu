@@ -1,0 +1,17 @@
+{
+  "Name": "POL-LBL-Pilote",
+  "Comment": "Lab labellisation manuelle — publie les étiquettes du profil au seul groupe pilote ; C1 par défaut sur les documents.",
+  "ExchangeLocation": [
+    "{{group:GRP-LBL-Pilote}}"
+  ],
+  "Settings": {
+    "mandatory": "true",
+    "requiredowngradejustification": "true",
+    "defaultlabelid": "{{label:LBL-C1}}"
+  },
+  "AdvancedSettings": {
+    "OutlookDefaultLabel": "None",
+    "DisableMandatoryInOutlook": "False",
+    "HideBarByDefault": "False"
+  }
+}

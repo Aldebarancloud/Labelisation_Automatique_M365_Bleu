@@ -1,0 +1,91 @@
+{
+  "Name": "POL-ALB-C2-DonneesPerso",
+  "Comment": "Lab labellisation automatique — données personnelles ou bancaires (au moins une occurrence) : C2 - Confidentiel. Courriels des membres du groupe pilote, OneDrive du groupe pilote, site SharePoint du lab.",
+  "ApplySensitivityLabel": "LBL-C2-Collaborateurs",
+  "FallbackLabel": "LBL-C2-Marquage",
+  "Mode": "TestWithoutNotifications",
+  "ExchangeLocation": [
+    "All"
+  ],
+  "ExchangeSenderMemberOf": [
+    "{{group:GRP-LBL-Pilote}}"
+  ],
+  "OneDriveLocation": [
+    "All"
+  ],
+  "OneDriveSharedByMemberOf": [
+    "{{group:GRP-LBL-Pilote}}"
+  ],
+  "SharePointLocation": [
+    "{{sharePointSite}}"
+  ],
+  "Rules": [
+    {
+      "Name": "RGL-ALB-C2-DonneesPerso-EXO",
+      "Workload": "Exchange",
+      "Comment": "Corps du message ou pièce jointe Office / PDF",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "Credit Card Number",
+          "minCount": "1"
+        },
+        {
+          "Name": "International Banking Account Number (IBAN)",
+          "minCount": "1"
+        },
+        {
+          "Name": "France Social Security Number (INSEE)",
+          "minCount": "1"
+        },
+        {
+          "Name": "France Passport Number",
+          "minCount": "1"
+        }
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C2-DonneesPerso-ODB",
+      "Workload": "OneDriveForBusiness",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "Credit Card Number",
+          "minCount": "1"
+        },
+        {
+          "Name": "International Banking Account Number (IBAN)",
+          "minCount": "1"
+        },
+        {
+          "Name": "France Social Security Number (INSEE)",
+          "minCount": "1"
+        },
+        {
+          "Name": "France Passport Number",
+          "minCount": "1"
+        }
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C2-DonneesPerso-SPO",
+      "Workload": "SharePoint",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "Credit Card Number",
+          "minCount": "1"
+        },
+        {
+          "Name": "International Banking Account Number (IBAN)",
+          "minCount": "1"
+        },
+        {
+          "Name": "France Social Security Number (INSEE)",
+          "minCount": "1"
+        },
+        {
+          "Name": "France Passport Number",
+          "minCount": "1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "description": "Étiquetage automatique et recommandé dans Word, Excel, PowerPoint et Outlook (côté client). Ces conditions se configurent dans le portail Purview, sur la page « Étiquetage automatique pour les fichiers et les e-mails » de chaque étiquette : Security & Compliance PowerShell ne documente pas leur format. Get-AutoLabelInventory.ps1 vérifie qu'elles sont présentes ; la batterie (Invoke-AutoLabelTestBattery.ps1) vérifie leur effet.",
+  "conditions": [
+    {
+      "label": "LBL-C2-Marquage",
+      "mode": "Recommend",
+      "operator": "Any",
+      "sensitiveTypes": [
+        {
+          "name": "Credit Card Number",
+          "minCount": 1
+        },
+        {
+          "name": "International Banking Account Number (IBAN)",
+          "minCount": 1
+        },
+        {
+          "name": "France Social Security Number (INSEE)",
+          "minCount": 1
+        },
+        {
+          "name": "France Passport Number",
+          "minCount": 1
+        }
+      ],
+      "message": "Ce contenu comporte des données personnelles ou bancaires. L'étiquette C2 - Confidentiel est recommandée."
+    },
+    {
+      "label": "LBL-C3-Marquage",
+      "mode": "Automatic",
+      "operator": "Any",
+      "sensitiveTypes": [
+        {
+          "name": "LAB - Code projet sensible",
+          "minCount": 1
+        },
+        {
+          "name": "France Social Security Number (INSEE)",
+          "minCount": 10
+        }
+      ],
+      "message": "Ce contenu mentionne un projet sensible ou un volume important de données personnelles : l'étiquette C3 - Très confidentiel a été appliquée automatiquement."
+    }
+  ]
+}

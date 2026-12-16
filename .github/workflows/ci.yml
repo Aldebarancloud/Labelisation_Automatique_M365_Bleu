@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analyse et tests
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.5 -Force -Scope CurrentUser
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser }
+          $exclude = 'PSAvoidUsingWriteHost', 'PSUseShouldProcessForStateChangingFunctions', 'PSUseApprovedVerbs', 'PSUseSingularNouns'
+          $issues = foreach ($p in './src', './scripts') {
+            Invoke-ScriptAnalyzer -Path $p -Recurse -Severity Error, Warning -ExcludeRule $exclude
+          }
+          $issues | Format-Table -AutoSize
+          if ($issues | Where-Object Severity -eq 'Error') { throw 'PSScriptAnalyzer : erreurs détectées.' }
+          Invoke-Pester ./tests -CI -Output Detailed
+
+      - name: Documentation générée à jour
+        run: |
+          python3 docs/build_docs.py
+          git diff --exit-code -- docs/lab docs/pas-a-pas/*.md || { echo "::error::Documentation obsolète : lancez python3 docs/build_docs.py"; exit 1; }

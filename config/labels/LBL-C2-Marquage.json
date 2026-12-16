@@ -1,0 +1,24 @@
+{
+  "Name": "LBL-C2-Marquage",
+  "DisplayName": "Marquage uniquement",
+  "ParentId": "LBL-C2",
+  "Tooltip": "Confidentiel, signalé par un en-tête et un pied de page, sans chiffrement.",
+  "Comment": "Lab — sous-étiquette sans chiffrement (profils marquage-seul et complet).",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#EF6C00"
+  },
+  "ApplyContentMarkingHeaderEnabled": true,
+  "ApplyContentMarkingHeaderText": "C2 - CONFIDENTIEL",
+  "ApplyContentMarkingHeaderAlignment": "Center",
+  "ApplyContentMarkingHeaderFontSize": 10,
+  "ApplyContentMarkingHeaderFontColor": "#EF6C00",
+  "ApplyContentMarkingFooterEnabled": true,
+  "ApplyContentMarkingFooterText": "C2 - CONFIDENTIEL — ne pas diffuser hors de l'organisation",
+  "ApplyContentMarkingFooterAlignment": "Left",
+  "ApplyContentMarkingFooterFontSize": 8,
+  "ApplyContentMarkingFooterFontColor": "#EF6C00"
+}

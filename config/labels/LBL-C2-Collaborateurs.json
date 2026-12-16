@@ -1,0 +1,24 @@
+{
+  "Name": "LBL-C2-Collaborateurs",
+  "DisplayName": "Tous les collaborateurs",
+  "ParentId": "LBL-C2",
+  "Tooltip": "Confidentiel et chiffré : seuls les comptes de l'organisation peuvent ouvrir et modifier le contenu.",
+  "Comment": "Lab — chiffrement par modèle, droits de co-auteur pour le domaine de l'organisation.",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#EF6C00"
+  },
+  "ApplyContentMarkingHeaderEnabled": true,
+  "ApplyContentMarkingHeaderText": "C2 - CONFIDENTIEL — CHIFFRÉ",
+  "ApplyContentMarkingHeaderAlignment": "Center",
+  "ApplyContentMarkingHeaderFontSize": 10,
+  "ApplyContentMarkingHeaderFontColor": "#EF6C00",
+  "EncryptionEnabled": true,
+  "EncryptionProtectionType": "Template",
+  "EncryptionRightsDefinitions": "{{organizationDomain}}:VIEW,VIEWRIGHTSDATA,DOCEDIT,EDIT,PRINT,EXTRACT,REPLY,REPLYALL,FORWARD,OBJMODEL",
+  "EncryptionContentExpiredOnDateInDaysOrNever": "Never",
+  "EncryptionOfflineAccessDays": 7
+}

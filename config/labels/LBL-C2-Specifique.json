@@ -1,0 +1,23 @@
+{
+  "Name": "LBL-C2-Specifique",
+  "DisplayName": "Destinataires spécifiques",
+  "ParentId": "LBL-C2",
+  "Tooltip": "Confidentiel et chiffré : l'auteur choisit les personnes autorisées (Word, Excel, PowerPoint) ; « Ne pas transférer » dans Outlook.",
+  "Comment": "Lab — chiffrement défini par l'utilisateur.",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#EF6C00"
+  },
+  "ApplyContentMarkingHeaderEnabled": true,
+  "ApplyContentMarkingHeaderText": "C2 - CONFIDENTIEL — DESTINATAIRES SPÉCIFIQUES",
+  "ApplyContentMarkingHeaderAlignment": "Center",
+  "ApplyContentMarkingHeaderFontSize": 10,
+  "ApplyContentMarkingHeaderFontColor": "#EF6C00",
+  "EncryptionEnabled": true,
+  "EncryptionProtectionType": "UserDefined",
+  "EncryptionPromptUser": true,
+  "EncryptionDoNotForward": true
+}

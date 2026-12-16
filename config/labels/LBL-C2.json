@@ -1,0 +1,13 @@
+{
+  "Name": "LBL-C2",
+  "DisplayName": "C2 - Confidentiel",
+  "Tooltip": "Information dont la divulgation porterait préjudice à l'organisation. Choisissez un sous-niveau.",
+  "Comment": "Lab labellisation manuelle — niveau C2 (étiquette parente).",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#EF6C00"
+  }
+}

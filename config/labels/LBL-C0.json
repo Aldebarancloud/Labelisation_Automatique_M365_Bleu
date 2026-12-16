@@ -1,0 +1,13 @@
+{
+  "Name": "LBL-C0",
+  "DisplayName": "C0 - Public",
+  "Tooltip": "Information diffusable sans restriction, y compris hors de l'organisation.",
+  "Comment": "Lab labellisation manuelle — niveau C0. Aucun marquage, aucun chiffrement.",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#2E7D32"
+  }
+}

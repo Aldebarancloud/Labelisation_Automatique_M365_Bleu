@@ -1,0 +1,6 @@
+preuves/
+*.log
+labels-deploy-report.md
+autolabel-deploy-report.md
+__pycache__/
+node_modules/
