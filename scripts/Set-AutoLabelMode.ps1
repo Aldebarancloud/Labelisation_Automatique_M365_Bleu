@@ -17,7 +17,7 @@
     ./scripts/Set-AutoLabelMode.ps1 -Mode Simulation -Auth Interactive -UserPrincipalName admin@contoso.fr -Apply
 
 .EXAMPLE
-    ./scripts/Set-AutoLabelMode.ps1 -Mode Enable -PolicyName POL-ALB-C3-Messagerie -Auth Existing -Apply
+    ./scripts/Set-AutoLabelMode.ps1 -Mode Enable -PolicyName POL-ALB-C3-Pegase -Auth Existing -Apply
 #>
 [CmdletBinding()]
 param(

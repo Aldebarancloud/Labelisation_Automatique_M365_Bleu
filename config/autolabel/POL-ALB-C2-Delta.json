@@ -1,30 +1,35 @@
 {
-  "Name": "POL-ALB-C2-DonneesPerso",
-  "Comment": "Lab labellisation automatique — données personnelles ou bancaires (au moins une occurrence) : C2 - Confidentiel. Courriels des membres du groupe pilote, OneDrive du groupe pilote, site SharePoint du lab.",
+  "Name": "POL-ALB-C2-Delta",
+  "Comment": "Lab labellisation automatique — projet Delta, ou données personnelles ou bancaires : C2 - Confidentiel. Courriels des membres de GRP-ALB-Pilote, leurs OneDrive, site SharePoint du lab.",
   "ApplySensitivityLabel": "LBL-C2-Collaborateurs",
-  "FallbackLabel": "LBL-C2-Marquage",
+  "FallbackLabel": "LBL-C2-Auto",
   "Mode": "TestWithoutNotifications",
   "ExchangeLocation": [
     "All"
   ],
   "ExchangeSenderMemberOf": [
-    "{{group:GRP-LBL-Pilote}}"
+    "{{group:GRP-ALB-Pilote}}"
   ],
   "OneDriveLocation": [
     "All"
   ],
   "OneDriveSharedByMemberOf": [
-    "{{group:GRP-LBL-Pilote}}"
+    "{{group:GRP-ALB-Pilote}}"
   ],
   "SharePointLocation": [
     "{{sharePointSite}}"
   ],
   "Rules": [
     {
-      "Name": "RGL-ALB-C2-DonneesPerso-EXO",
+      "Name": "RGL-ALB-C2-Delta-EXO",
       "Workload": "Exchange",
-      "Comment": "Corps du message ou pièce jointe Office / PDF",
+      "Comment": "Corps du message ou pièce jointe",
       "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Delta",
+          "minCount": "1",
+          "minConfidence": "85"
+        },
         {
           "Name": "Credit Card Number",
           "minCount": "1"
@@ -44,10 +49,22 @@
       ]
     },
     {
-      "Name": "RGL-ALB-C2-DonneesPerso-ODB",
+      "Name": "RGL-ALB-C2-Delta-EXO-Objet",
+      "Workload": "Exchange",
+      "SubjectMatchesPatterns": [
+        "(?i)projet\\s+(delta)\\b"
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C2-Delta-ODB",
       "Workload": "OneDriveForBusiness",
       "ContentContainsSensitiveInformation": [
         {
+          "Name": "LAB - Projet Delta",
+          "minCount": "1",
+          "minConfidence": "85"
+        },
+        {
           "Name": "Credit Card Number",
           "minCount": "1"
         },
@@ -66,9 +83,14 @@
       ]
     },
     {
-      "Name": "RGL-ALB-C2-DonneesPerso-SPO",
+      "Name": "RGL-ALB-C2-Delta-SPO",
       "Workload": "SharePoint",
       "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Delta",
+          "minCount": "1",
+          "minConfidence": "85"
+        },
         {
           "Name": "Credit Card Number",
           "minCount": "1"

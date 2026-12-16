@@ -1,12 +1,19 @@
 {
-  "description": "Résultats attendus par document d'essai et par courriel. client = étiquetage dans Office (Set-FileLabel -AutoLabel pour la batterie) ; service = stratégies d'étiquetage automatique (profil complet ; entre parenthèses l'étiquette de repli du profil marquage-seul).",
+  "description": "Résultats attendus par document d'essai et par courriel, pour un compte du segment automatique (GRP-ALB-Pilote). client = étiquetage dans Office (Set-FileLabel -AutoLabel pour la batterie) ; service = stratégies d'étiquetage automatique. etiquette : profil complet ; repli : étiquette appliquée quand la première n'existe pas (profil marquage-seul). Pour un compte du lab manuel (GRP-LBL-Pilote), aucune étiquette automatique n'est attendue.",
+  "niveaux": {
+    "Pégase": "C3 > Restreint (chiffré), le plus haut niveau",
+    "Saturne": "C3",
+    "Delta": "C2",
+    "Doliprane": "C1"
+  },
   "documents": [
     {
       "fichier": "Note-de-service.docx",
-      "contenu": "aucune donnée sensible",
+      "contenu": "aucune donnée sensible (« delta » sans contexte)",
       "client": {
         "mode": "Aucune",
-        "etiquette": null
+        "etiquette": null,
+        "repli": null
       },
       "service": {
         "strategie": null,
@@ -18,39 +25,70 @@
       "fichier": "Fiche-client.docx",
       "contenu": "1 IBAN, 1 numéro de carte bancaire",
       "client": {
-        "mode": "Recommend",
-        "etiquette": "LBL-C2-Marquage"
+        "mode": "Automatic",
+        "etiquette": "LBL-C2-Auto",
+        "repli": "LBL-C2-Auto"
       },
       "service": {
-        "strategie": "POL-ALB-C2-DonneesPerso",
+        "strategie": "POL-ALB-C2-Delta",
         "etiquette": "LBL-C2-Collaborateurs",
-        "repli": "LBL-C2-Marquage"
+        "repli": "LBL-C2-Auto"
       }
     },
     {
       "fichier": "Dossier-salarie.docx",
       "contenu": "1 numéro de sécurité sociale, 1 numéro de passeport",
       "client": {
-        "mode": "Recommend",
-        "etiquette": "LBL-C2-Marquage"
+        "mode": "Automatic",
+        "etiquette": "LBL-C2-Auto",
+        "repli": "LBL-C2-Auto"
       },
       "service": {
-        "strategie": "POL-ALB-C2-DonneesPerso",
+        "strategie": "POL-ALB-C2-Delta",
         "etiquette": "LBL-C2-Collaborateurs",
-        "repli": "LBL-C2-Marquage"
+        "repli": "LBL-C2-Auto"
       }
     },
     {
-      "fichier": "Compte-rendu-projet-ORION.docx",
-      "contenu": "code projet PRJ-ORIO-2027",
+      "fichier": "Note-projet-Doliprane.docx",
+      "contenu": "projet Doliprane",
       "client": {
-        "mode": "Automatic",
-        "etiquette": "LBL-C3-Marquage"
+        "mode": "Aucune",
+        "etiquette": null,
+        "repli": null
       },
       "service": {
-        "strategie": "POL-ALB-C3-Fichiers",
-        "etiquette": "LBL-C3-Marquage",
-        "repli": "LBL-C3-Marquage"
+        "strategie": "POL-ALB-C1-Doliprane",
+        "etiquette": "LBL-C1",
+        "repli": "LBL-C1"
+      }
+    },
+    {
+      "fichier": "Compte-rendu-projet-Delta.docx",
+      "contenu": "projet Delta",
+      "client": {
+        "mode": "Automatic",
+        "etiquette": "LBL-C2-Auto",
+        "repli": "LBL-C2-Auto"
+      },
+      "service": {
+        "strategie": "POL-ALB-C2-Delta",
+        "etiquette": "LBL-C2-Collaborateurs",
+        "repli": "LBL-C2-Auto"
+      }
+    },
+    {
+      "fichier": "Comite-projet-Saturne.pptx",
+      "contenu": "projet Saturne",
+      "client": {
+        "mode": "Automatic",
+        "etiquette": "LBL-C3-Auto",
+        "repli": "LBL-C3-Auto"
+      },
+      "service": {
+        "strategie": "POL-ALB-C3-Saturne",
+        "etiquette": "LBL-C3-Auto",
+        "repli": "LBL-C3-Auto"
       }
     },
     {
@@ -58,25 +96,27 @@
       "contenu": "12 numéros de sécurité sociale",
       "client": {
         "mode": "Automatic",
-        "etiquette": "LBL-C3-Marquage"
+        "etiquette": "LBL-C3-Auto",
+        "repli": "LBL-C3-Auto"
       },
       "service": {
-        "strategie": "POL-ALB-C3-Fichiers",
-        "etiquette": "LBL-C3-Marquage",
-        "repli": "LBL-C3-Marquage"
+        "strategie": "POL-ALB-C3-Saturne",
+        "etiquette": "LBL-C3-Auto",
+        "repli": "LBL-C3-Auto"
       }
     },
     {
-      "fichier": "Comite-strategique-ORION.pptx",
-      "contenu": "code projet PRJ-ORIO-2027",
+      "fichier": "Strategie-projet-Pegase.docx",
+      "contenu": "projet Pégase",
       "client": {
         "mode": "Automatic",
-        "etiquette": "LBL-C3-Marquage"
+        "etiquette": "LBL-C3-Restreint",
+        "repli": "LBL-C3-Auto"
       },
       "service": {
-        "strategie": "POL-ALB-C3-Fichiers",
-        "etiquette": "LBL-C3-Marquage",
-        "repli": "LBL-C3-Marquage"
+        "strategie": "POL-ALB-C3-Pegase",
+        "etiquette": "LBL-C3-Restreint",
+        "repli": "LBL-C3-Auto"
       }
     },
     {
@@ -84,12 +124,13 @@
       "contenu": "1 IBAN (PDF)",
       "client": {
         "mode": "NonApplicable",
-        "etiquette": null
+        "etiquette": null,
+        "repli": null
       },
       "service": {
-        "strategie": "POL-ALB-C2-DonneesPerso",
+        "strategie": "POL-ALB-C2-Delta",
         "etiquette": "LBL-C2-Collaborateurs",
-        "repli": "LBL-C2-Marquage"
+        "repli": "LBL-C2-Auto"
       }
     }
   ],
@@ -97,34 +138,62 @@
     {
       "id": "M1",
       "contenu": "IBAN dans le corps",
-      "strategie": "POL-ALB-C2-DonneesPerso",
+      "strategie": "POL-ALB-C2-Delta",
       "etiquette": "LBL-C2-Collaborateurs",
-      "repli": "LBL-C2-Marquage"
+      "repli": "LBL-C2-Auto"
     },
     {
       "id": "M2",
-      "contenu": "code projet dans l'objet",
-      "strategie": "POL-ALB-C3-Messagerie",
-      "etiquette": "LBL-C3-Specifique",
-      "repli": "LBL-C3-Marquage"
+      "contenu": "projet Pégase dans l'objet",
+      "strategie": "POL-ALB-C3-Pegase",
+      "etiquette": "LBL-C3-Restreint",
+      "repli": "LBL-C3-Auto"
     },
     {
       "id": "M3",
       "contenu": "Export-RH.xlsx en pièce jointe",
-      "strategie": "POL-ALB-C3-Messagerie",
-      "etiquette": "LBL-C3-Specifique",
-      "repli": "LBL-C3-Marquage"
+      "strategie": "POL-ALB-C3-Saturne",
+      "etiquette": "LBL-C3-Auto",
+      "repli": "LBL-C3-Auto"
     },
     {
       "id": "M4",
+      "contenu": "projet Saturne dans l'objet",
+      "strategie": "POL-ALB-C3-Saturne",
+      "etiquette": "LBL-C3-Auto",
+      "repli": "LBL-C3-Auto"
+    },
+    {
+      "id": "M5",
+      "contenu": "projet Delta dans le corps",
+      "strategie": "POL-ALB-C2-Delta",
+      "etiquette": "LBL-C2-Collaborateurs",
+      "repli": "LBL-C2-Auto"
+    },
+    {
+      "id": "M6",
+      "contenu": "projet Doliprane dans le corps",
+      "strategie": "POL-ALB-C1-Doliprane",
+      "etiquette": "LBL-C1",
+      "repli": "LBL-C1"
+    },
+    {
+      "id": "M7",
       "contenu": "rien de sensible",
       "strategie": null,
       "etiquette": null,
       "repli": null
     },
     {
-      "id": "M5",
+      "id": "M8",
       "contenu": "IBAN, expéditeur hors pilote",
+      "strategie": null,
+      "etiquette": null,
+      "repli": null
+    },
+    {
+      "id": "M9",
+      "contenu": "projet Pégase, expéditeur du lab manuel (GRP-LBL-Pilote)",
       "strategie": null,
       "etiquette": null,
       "repli": null
@@ -136,6 +205,11 @@
     "iban_pdf": "FR76 1010 7001 7500 9876 5432 156",
     "insee": "1840575112345 78",
     "passeport": "18AB12345",
-    "code_projet": "PRJ-ORIO-2027"
+    "projets": [
+      "Pégase",
+      "Saturne",
+      "Delta",
+      "Doliprane"
+    ]
   }
 }

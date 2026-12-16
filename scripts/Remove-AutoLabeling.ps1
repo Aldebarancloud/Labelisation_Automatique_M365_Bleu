@@ -1,9 +1,9 @@
 ﻿#Requires -Version 7.2
 <#
 .SYNOPSIS
-    Retire le lab d'étiquetage automatique : règles RGL-ALB-*, stratégies POL-ALB-*, type sensible « LAB - Code projet sensible ».
-    Avec -IncludeLabels : aussi la stratégie POL-LBL-Pilote et les étiquettes LBL-* (à ne faire que si le lab manuel
-    ne les utilise plus) ; avec -RemoveGroup en plus : le groupe pilote.
+    Retire le lab d'étiquetage automatique : règles RGL-ALB-*, stratégies POL-ALB-*, types sensibles « LAB - Projet … ».
+    Avec -IncludeLabels : aussi la stratégie POL-LBL-PiloteAuto et les étiquettes LBL-* du profil, SAUF celles encore
+    publiées par le lab manuel (conservées) ; avec -RemoveGroup en plus : le groupe GRP-ALB-Pilote.
 
 .DESCRIPTION
     Simulation par défaut ; -Apply pour supprimer. Les étiquettes déjà posées par l'étiquetage automatique restent sur
@@ -45,6 +45,10 @@ Connect-LblTenant @cp
 
 if ($Apply) { Write-Warning 'Suppression réelle des objets du lab.' } else { Write-Host 'SIMULATION (aucune suppression ; ajoutez -Apply)' }
 $results = @(Remove-AlbDeployment -ProfilePath $profilePath -WhatIf:(-not $Apply))
-if ($IncludeLabels) { $results += @(Remove-LblDeployment -ProfilePath $profilePath -RemoveGroup:$RemoveGroup -WhatIf:(-not $Apply)) }
+if ($IncludeLabels) {
+    # Les étiquettes communes encore publiées par le lab manuel (POL-LBL-Pilote) sont conservées
+    $keep = @(Get-AlbSharedLabel -ProfilePath $profilePath)
+    $results += @(Remove-LblDeployment -ProfilePath $profilePath -RemoveGroup:$RemoveGroup -Keep $keep -WhatIf:(-not $Apply))
+}
 elseif ($RemoveGroup) { Write-Warning '-RemoveGroup est ignoré sans -IncludeLabels (les étiquettes restent publiées au groupe).' }
 Write-LabResults $results

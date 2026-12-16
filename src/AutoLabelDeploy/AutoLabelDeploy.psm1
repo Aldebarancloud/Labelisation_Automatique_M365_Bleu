@@ -13,7 +13,8 @@
       - simulation par défaut (les fonctions d'écriture respectent -WhatIf) ;
       - une stratégie est toujours créée en mode simulation (TestWithoutNotifications) ou désactivée :
         l'application (Enable) passe par Set-AlbPolicyMode, et seulement après une simulation ;
-      - portée restreinte : Exchange et OneDrive limités au groupe pilote, SharePoint à des sites nommés, jamais « All » seul ;
+      - portée restreinte : Exchange et OneDrive limités au groupe pilote du lab automatique (GRP-ALB-Pilote, distinct de
+        celui du lab manuel), SharePoint à des sites nommés, jamais « All » seul ;
       - l'étiquette appliquée doit exister, ne pas être une étiquette parente, couvrir les fichiers ou les courriels
         selon les emplacements, et, pour OneDrive et SharePoint, ne chiffrer que par modèle sans expiration ;
       - préfixes : POL-ALB- (stratégies), RGL-ALB- (règles), « LAB - » (types d'informations sensibles) ;
@@ -567,10 +568,75 @@ function Remove-AlbDeployment {
 
 #region Contrôles et inventaire
 
+function Get-AlbGroupMember {
+    param([string]$Name)
+    if (-not (Test-AlbCommand 'Get-DistributionGroupMember')) { return $null }
+    $addr = Get-AlbGroupAddress -Name $Name
+    if (-not $addr) { return , @() }
+    , @(Get-DistributionGroupMember -Identity $addr -ResultSize Unlimited -ErrorAction SilentlyContinue | ForEach-Object { "$($_.PrimarySmtpAddress)" } | Where-Object { $_ })
+}
+
+function Test-AlbSegment {
+    <#
+        Le segment automatique (pilotGroup) doit être distinct du groupe du lab manuel (comparisonGroup) : aucun compte
+        dans les deux, sinon la comparaison entre les deux labs est faussée (étiquettes et stratégies cumulées).
+    #>
+    param([Parameter(Mandatory)]$LabProfile)
+    $auto = $LabProfile.pilotGroup.displayName
+    $manual = $LabProfile.comparisonGroup
+    if (-not $manual) { return New-AlbResult 'Segment' $auto 'Info' 'Aucun groupe de comparaison déclaré (comparisonGroup)' }
+    if ($auto -eq $manual) { return New-AlbResult 'Segment' $auto 'Échec' "Le groupe du lab automatique doit être distinct de celui du lab manuel ($manual)" }
+    $a = Get-AlbGroupMember $auto
+    if ($null -eq $a) { return New-AlbResult 'Segment' "$auto / $manual" 'À vérifier' 'Exchange non connecté : chevauchement des groupes non contrôlé' }
+    if (-not @($a).Count) { return New-AlbResult 'Segment' $auto 'À vérifier' "Groupe absent ou vide : ajoutez les comptes du segment automatique (aucun compte de $manual)" }
+    $m = Get-AlbGroupMember $manual
+    $both = @($a | Where-Object { $m -contains $_ })
+    if ($both) { return New-AlbResult 'Segment' "$auto / $manual" 'Échec' "Compte(s) dans les deux groupes, comparaison faussée : $($both -join ', ')" }
+    New-AlbResult 'Segment' "$auto / $manual" 'OK' "Groupes distincts : $(@($a).Count) compte(s) en étiquetage automatique, $(@($m).Count) en étiquetage manuel"
+}
+
+function Test-AlbLabelOrder {
+    <#
+        Ordre des étiquettes (priorité) : une sous-étiquette créée après coup (lab manuel déjà en place) doit rester rangée
+        sous son parent ; sinon elle passerait pour plus sensible que les niveaux supérieurs et l'emporterait à tort.
+    #>
+    param([Parameter(Mandatory)]$LabProfile, [hashtable]$TenantLabels)
+    $byGuid = @{}
+    foreach ($l in $TenantLabels.Values) { if ($l.Guid) { $byGuid["$($l.Guid)"] = $l } }
+    $top = @{}
+    foreach ($l in $TenantLabels.Values) {
+        $p = if ($l.ParentId -and $byGuid.ContainsKey("$($l.ParentId)")) { $byGuid["$($l.ParentId)"] } else { $l }
+        $top[$l.Name] = [int]$p.Priority
+    }
+    $names = @($LabProfile.Labels.Name | Where-Object { $TenantLabels.ContainsKey($_) })
+    $bad = foreach ($a in $names) { foreach ($b in $names) {
+            if ($top[$a] -lt $top[$b] -and [int]$TenantLabels[$a].Priority -gt [int]$TenantLabels[$b].Priority) { "$a au-dessus de $b" } } }
+    $bad = @($bad | Select-Object -Unique)
+    if (-not $names) { return New-AlbResult 'Étiquettes' 'Ordre (priorité)' 'À vérifier' 'Étiquettes absentes du tenant' }
+    if ($bad) { return New-AlbResult 'Étiquettes' 'Ordre (priorité)' 'Échec' "Sous-étiquette hors de son niveau : $($bad -join ' ; '). Portail Purview > Étiquettes de confidentialité : remettre chaque sous-étiquette sous son parent." }
+    New-AlbResult 'Étiquettes' 'Ordre (priorité)' 'OK' 'Chaque sous-étiquette reste dans son niveau (C0 < C1 < C2 < C3)'
+}
+
+function Get-AlbSharedLabel {
+    <# Étiquettes du profil publiées par une autre stratégie que celle du profil (lab manuel) : à conserver au retrait. #>
+    param([Parameter(Mandatory)][string]$ProfilePath)
+    $P = Get-AlbProfile $ProfilePath
+    $own = (Read-LblJson (Join-Path $P.Root $P.Profile.policy)).Name
+    $names = @($P.Labels.Name)
+    $guids = @{}
+    foreach ($l in (Get-AlbLabelIndex).Values) { if ($l.Guid) { $guids["$($l.Guid)"] = $l.Name } }
+    $shared = foreach ($pol in @(Get-LabelPolicy -ErrorAction SilentlyContinue)) {
+        if ($pol.Name -eq $own) { continue }
+        foreach ($x in @($pol.Labels)) { $n = if ($guids.ContainsKey("$x")) { $guids["$x"] } else { "$x" }; if ($names -contains $n) { $n } }
+    }
+    @($shared | Select-Object -Unique)
+}
+
 function Test-AlbClientCondition {
     <# Présence des conditions d'étiquetage Office (configurées dans le portail) sur les étiquettes du profil. #>
-    param($Client, [hashtable]$TenantLabels)
+    param($Client, [hashtable]$TenantLabels, [string[]]$ProfileLabels)
     foreach ($c in @($Client.conditions)) {
+        if ($ProfileLabels -and $ProfileLabels -notcontains $c.label) { New-AlbResult 'Conditions Office' $c.label 'Ignoré' 'Étiquette hors profil (chiffrée) : ses conditions ne s''appliquent pas'; continue }
         $l = $TenantLabels[$c.label]
         $mode = if ($c.mode -eq 'Automatic') { 'automatique' } else { 'recommandé' }
         if (-not $l) { New-AlbResult 'Conditions Office' $c.label 'À vérifier' 'Étiquette absente du tenant'; continue }
@@ -584,7 +650,8 @@ function Test-AlbTenant {
     <#
     .SYNOPSIS
         Contrôles en lecture seule propres à l'étiquetage automatique (à compléter par Test-LblTenant) :
-        cmdlets et licence, audit, types sensibles, paquets de règles, SharePoint et OneDrive, conditions Office.
+        cmdlets et licence, audit, types sensibles, paquets de règles, SharePoint et OneDrive, segment distinct du lab
+        manuel, ordre des étiquettes, conditions Office.
     #>
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$ProfilePath, [string[]]$SharePointSiteUrl)
@@ -640,11 +707,13 @@ function Test-AlbTenant {
     if ($SharePointSiteUrl) { $out.Add((New-AlbResult 'SharePoint' 'Site du lab' 'OK' ($SharePointSiteUrl -join ', '))) }
     else { $out.Add((New-AlbResult 'SharePoint' 'Site du lab' 'À vérifier' 'Aucun -SharePointSiteUrl : les règles SharePoint ne seront pas créées')) }
 
+    $out.Add((Test-AlbSegment $P.Profile))
     $labels = Get-AlbLabelIndex
+    if ($labels.Count) { $out.Add((Test-AlbLabelOrder $P $labels)) }
     $targets = @($P.Policies | ForEach-Object { $_.ApplySensitivityLabel; $_.FallbackLabel } | Where-Object { $_ } | Select-Object -Unique)
     $missing = @($targets | Where-Object { -not $labels.Contains($_) })
     $out.Add((New-AlbResult 'Étiquettes' 'Cibles des stratégies' $(if ($missing) { 'À vérifier' } else { 'OK' }) $(if ($missing) { "Absentes (créées par le déploiement) : $($missing -join ', ')" } else { ($targets -join ', ') })))
-    if ($P.Client) { foreach ($r in Test-AlbClientCondition $P.Client $labels) { $out.Add($r) } }
+    if ($P.Client) { foreach ($r in Test-AlbClientCondition $P.Client $labels @($P.Labels.Name)) { $out.Add($r) } }
     $out
 }
 
@@ -660,7 +729,7 @@ function Get-AlbInventory {
             $pol = "$($r.ParentPolicyName)"; if (-not $pol) { $pol = "$($r.Policy)" }
             $rulesByPolicy[$pol] = 1 + [int]$rulesByPolicy[$pol]
             $cond = @()
-            foreach ($s in @($r.ContentContainsSensitiveInformation)) { if ($s) { $cond += "$($s.Name ?? $s.name) ≥ $($s.minCount ?? $s.mincount ?? 1)" } }
+            foreach ($s in @($r.ContentContainsSensitiveInformation)) { if ($s) { $cond += "$($s.Name ?? $s.name) ≥ $($s.minCount ?? $s.mincount ?? 1)$(if ($s.minConfidence) { " (confiance ≥ $($s.minConfidence))" })" } }
             if ($r.SubjectMatchesPatterns) { $cond += "objet ~ $(@($r.SubjectMatchesPatterns) -join ' | ')" }
             $ruleRows.Add([pscustomobject]@{ Type = 'Règle auto'; Name = $r.Name; Detail = "$($r.Workload)"; Etat = $(if ($r.Disabled) { 'désactivée' } else { 'active' }); Etiquette = ''; Portee = $pol; Conditions = ($cond -join ' ; ') })
         }
@@ -684,7 +753,7 @@ function Get-AlbInventory {
     if ($ProfilePath) {
         $P = Get-AlbProfile $ProfilePath
         if ($P.Client) {
-            foreach ($r in Test-AlbClientCondition $P.Client (Get-AlbLabelIndex)) {
+            foreach ($r in Test-AlbClientCondition $P.Client (Get-AlbLabelIndex) @($P.Labels.Name)) {
                 $rows.Add([pscustomobject]@{ Type = 'Conditions Office'; Name = $r.Name; Detail = $r.Detail; Etat = $r.Action; Etiquette = $r.Name; Portee = 'Word, Excel, PowerPoint, Outlook'; Conditions = '' })
             }
         }
@@ -696,4 +765,4 @@ function Get-AlbInventory {
 
 Export-ModuleMember -Function Get-AlbProfile, Read-AlbRulePackage, ConvertTo-AlbRulePackageBytes, Resolve-AlbPolicy, Test-AlbPolicyDefinition, `
     Select-AlbLabel, Deploy-AlbSensitiveType, Deploy-AlbPolicy, Invoke-AlbDeployment, Set-AlbPolicyMode, Remove-AlbDeployment, `
-    Test-AlbTenant, Get-AlbInventory, Test-AlbClientCondition
+    Test-AlbTenant, Get-AlbInventory, Test-AlbClientCondition, Test-AlbSegment, Test-AlbLabelOrder, Get-AlbSharedLabel

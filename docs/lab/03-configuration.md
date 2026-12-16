@@ -6,12 +6,23 @@
 
 | Profil | Étiquettes | Stratégies automatiques | Description |
 | --- | --- | --- | --- |
-| `complet` | 9 | 3 | Labellisation automatique complète : taxonomie C0 à C3 du lab manuel (sous-étiquettes chiffrées comprises), type d'information sensible personnalisé « LAB - Code projet sensible », trois stratégies d'étiquetage automatique en simulation (Exchange, OneDrive, SharePoint) et conditions d'étiquetage dans Office. Portée : groupe pilote et site SharePoint du lab. |
-| `marquage-seul` | 6 | 3 | Repli sans chiffrement, si Azure Rights Management n'est pas disponible : mêmes stratégies d'étiquetage automatique, qui appliquent alors les sous-étiquettes « Marquage uniquement » (étiquette de repli de chaque stratégie). |
+| `complet` | 12 | 4 | Labellisation automatique complète sur le segment GRP-ALB-Pilote, distinct du groupe du lab manuel (GRP-LBL-Pilote) pour faire tourner les deux labs en parallèle : taxonomie C0 à C3 du lab manuel plus trois sous-étiquettes du segment automatique (dont C3 > Restreint, chiffrée, le plus haut niveau), types sensibles des projets Pégase (C3 Restreint), Saturne (C3), Delta (C2) et Doliprane (C1), quatre stratégies d'étiquetage automatique en simulation (Exchange, OneDrive, SharePoint) et conditions d'étiquetage dans Office. |
+| `marquage-seul` | 8 | 4 | Repli sans chiffrement, si Azure Rights Management n'est pas disponible : même segment et mêmes stratégies, qui appliquent alors leur étiquette de repli « Détection automatique » (Pégase en C3 sans chiffrement, Delta en C2 sans chiffrement). |
 
-## Étiquettes et stratégie de publication
+## Deux segments en parallèle
 
-Identiques au lab [Labelisation_Manuelle_M365_Bleu](https://github.com/Aldebarancloud/Labelisation_Manuelle_M365_Bleu) : même taxonomie, mêmes noms techniques, même stratégie `POL-LBL-Pilote`. Si le lab manuel est déjà déployé, le déploiement les trouve (« Existant ») et ne les modifie pas.
+| | Lab manuel | Lab automatique (ce dépôt) |
+| --- | --- | --- |
+| Groupe | `GRP-LBL-Pilote` | `GRP-ALB-Pilote` |
+| Stratégie de publication | `POL-LBL-Pilote` | `POL-LBL-PiloteAuto` |
+| Étiquettes publiées | les 9 étiquettes communes | les 9 communes + 3 sous-étiquettes du segment automatique |
+| Étiquetage automatique | aucun | Office et service, d'après le contenu |
+
+Les deux labs peuvent tourner en même temps : un même document traité par un compte de chaque groupe montre la différence. Aucun compte ne doit appartenir aux deux groupes (contrôlé par `Test-AutoLabelTenant.ps1`). Les conditions d'étiquetage Office sont portées par les sous-étiquettes du segment automatique, que le groupe du lab manuel ne voit pas.
+
+## Étiquettes
+
+Les étiquettes communes sont celles du lab [Labelisation_Manuelle_M365_Bleu](https://github.com/Aldebarancloud/Labelisation_Manuelle_M365_Bleu) : s'il est déjà déployé, le déploiement les trouve (« Existant ») et ne les modifie pas. Les trois sous-étiquettes du segment automatique sont propres à ce lab.
 
 | Nom technique | Affiché | Chiffrement | Profils |
 | --- | --- | --- | --- |
@@ -21,53 +32,88 @@ Identiques au lab [Labelisation_Manuelle_M365_Bleu](https://github.com/Aldebaran
 | `LBL-C2-Marquage` | C2 - Confidentiel > Marquage uniquement | — | complet, marquage-seul |
 | `LBL-C2-Collaborateurs` | C2 - Confidentiel > Tous les collaborateurs | modèle, organisation, sans expiration | complet |
 | `LBL-C2-Specifique` | C2 - Confidentiel > Destinataires spécifiques | défini par l'utilisateur | complet |
+| `LBL-C2-Auto` | C2 - Confidentiel > Détection automatique | — | complet, marquage-seul |
 | `LBL-C3` | C3 - Très confidentiel | — | complet, marquage-seul |
 | `LBL-C3-Marquage` | C3 - Très confidentiel > Marquage uniquement | — | complet, marquage-seul |
 | `LBL-C3-Specifique` | C3 - Très confidentiel > Destinataires spécifiques | défini par l'utilisateur | complet |
+| `LBL-C3-Auto` | C3 - Très confidentiel > Détection automatique | — | complet, marquage-seul |
+| `LBL-C3-Restreint` | C3 - Très confidentiel > Restreint (chiffré) | modèle, organisation, sans expiration ; ni impression, ni copie, ni transfert | complet |
 
-`POL-LBL-Pilote` publie ces étiquettes au seul groupe pilote, avec **C1 - Interne par défaut** sur les documents, l'étiquetage obligatoire (`mandatory` = true) et la justification des baisses de niveau. L'étiquette par défaut compte ici : quand l'étiquetage obligatoire et l'étiquetage automatique dans Office s'appliquent au même utilisateur, Office peut demander une étiquette avant que la condition automatique ne se déclenche ; une étiquette **par défaut** évite ce conflit, car l'étiquetage automatique peut la remplacer, alors qu'il ne remplace jamais une étiquette choisie à la main.
+`POL-LBL-PiloteAuto` publie ces étiquettes au seul groupe `GRP-ALB-Pilote`, avec **C1 - Interne par défaut** sur les documents, l'étiquetage obligatoire (`mandatory` = true) et la justification des baisses de niveau. L'étiquette par défaut compte ici : quand l'étiquetage obligatoire et l'étiquetage automatique dans Office s'appliquent au même utilisateur, Office peut demander une étiquette avant que la condition automatique ne se déclenche ; une étiquette **par défaut** évite ce conflit, car l'étiquetage automatique peut la remplacer, alors qu'il ne remplace jamais une étiquette choisie à la main.
 
-## Type d'information sensible personnalisé
+## Projets sensibles et niveaux
 
-Paquet de règles `LAB-ALB Rule Pack` (version 1.0.0.0, fichier [`config/sit/SIT-LAB-CodeProjet.xml`](../../config/sit/SIT-LAB-CodeProjet.xml)).
+| Projet (nom de code) | Niveau | Étiquette appliquée (repli sans chiffrement) |
+| --- | --- | --- |
+| Pégase | le plus haut | C3 - Très confidentiel > Restreint, chiffré (C3 > Détection automatique) |
+| Saturne | C3 | C3 - Très confidentiel > Détection automatique |
+| Delta | C2 | service : C2 > Tous les collaborateurs, chiffré (C2 > Détection automatique) ; Office : C2 > Détection automatique |
+| Doliprane | C1 | C1 - Interne (service seulement : C1 est déjà l'étiquette par défaut dans Office) |
 
-**LAB - Code projet sensible** — Code de projet sensible de la forme PRJ-ABCD-1234 (lab de labellisation automatique).
+## Types d'informations sensibles personnalisés
+
+Paquet de règles `LAB-ALB Rule Pack` (version 2.0.0.0, fichier [`config/sit/SIT-LAB-Projets.xml`](../../config/sit/SIT-LAB-Projets.xml)).
+
+**LAB - Projet Pégase** — Mention du projet Pégase (niveau visé : C3 - Très confidentiel > Restreint). Confiance élevée si « projet », « programme », « nom de code » ou « comité » figure à moins de 300 caractères.
 
 | Confiance | Preuve exigée (à moins de 300 caractères) |
 | --- | --- |
-| 75 | expression `(PRJ-[A-Z]{4}-[0-9]{4})` |
-| 85 (recommandée) | expression `(PRJ-[A-Z]{4}-[0-9]{4})` + un mot-clé parmi : « projet », « code projet », « nom de code », « projet sensible », « comité stratégique » |
+| 75 | un mot-clé parmi : « Pégase », « Pegase » |
+| 85 (recommandée) | un mot-clé parmi : « Pégase », « Pegase » + un mot-clé parmi : « projet », « programme », « nom de code », « comité de pilotage », « comité stratégique » |
+
+**LAB - Projet Saturne** — Mention du projet Saturne (niveau visé : C3 - Très confidentiel). Confiance élevée si « projet », « programme », « nom de code » ou « comité » figure à moins de 300 caractères.
+
+| Confiance | Preuve exigée (à moins de 300 caractères) |
+| --- | --- |
+| 75 | un mot-clé parmi : « Saturne » |
+| 85 (recommandée) | un mot-clé parmi : « Saturne » + un mot-clé parmi : « projet », « programme », « nom de code », « comité de pilotage », « comité stratégique » |
+
+**LAB - Projet Delta** — Mention du projet Delta (niveau visé : C2 - Confidentiel). Confiance élevée si « projet », « programme », « nom de code » ou « comité » figure à moins de 300 caractères.
+
+| Confiance | Preuve exigée (à moins de 300 caractères) |
+| --- | --- |
+| 75 | un mot-clé parmi : « Delta » |
+| 85 (recommandée) | un mot-clé parmi : « Delta » + un mot-clé parmi : « projet », « programme », « nom de code », « comité de pilotage », « comité stratégique » |
+
+**LAB - Projet Doliprane** — Mention du projet Doliprane (niveau visé : C1 - Interne). Confiance élevée si « projet », « programme », « nom de code » ou « comité » figure à moins de 300 caractères.
+
+| Confiance | Preuve exigée (à moins de 300 caractères) |
+| --- | --- |
+| 75 | un mot-clé parmi : « Doliprane » |
+| 85 (recommandée) | un mot-clé parmi : « Doliprane » + un mot-clé parmi : « projet », « programme », « nom de code », « comité de pilotage », « comité stratégique » |
 
 Les autres types utilisés sont intégrés à Microsoft Purview : Credit Card Number, International Banking Account Number (IBAN), France Social Security Number (INSEE), France Passport Number. `Test-AutoLabelTenant.ps1` vérifie qu'ils existent sur le tenant.
 
 ## Stratégies d'étiquetage automatique (côté service)
 
-Créées **en simulation** (`TestWithoutNotifications`) : rien n'est étiqueté avant `Set-AutoLabelMode.ps1 -Mode Enable`. Une stratégie applique une seule étiquette ; ses règles (une par charge de travail) sont reliées par **ou**, et dans une règle les types listés sont aussi reliés par **ou**.
+Créées **en simulation** (`TestWithoutNotifications`) : rien n'est étiqueté avant `Set-AutoLabelMode.ps1 -Mode Enable`. Une stratégie par niveau ; une stratégie applique une seule étiquette ; ses règles (une par charge de travail, plus l'objet des courriels) sont reliées par **ou**, et dans une règle les types listés sont aussi reliés par **ou**. Les types des projets exigent la confiance élevée (85 : nom de code **et** mot de contexte), pour que « delta » seul ne suffise pas.
 
 | Stratégie | Étiquette (repli) | Emplacements | Règles et conditions |
 | --- | --- | --- | --- |
-| `POL-ALB-C2-DonneesPerso` | C2 - Confidentiel > Tous les collaborateurs (repli : C2 - Confidentiel > Marquage uniquement) | Exchange — courriels envoyés par les membres de `GRP-LBL-Pilote`<br>OneDrive — comptes membres de `GRP-LBL-Pilote`<br>SharePoint — site du lab (`-SharePointSiteUrl`) | `RGL-ALB-C2-DonneesPerso-EXO` (Exchange) : Credit Card Number ≥ 1 **ou** International Banking Account Number (IBAN) ≥ 1 **ou** France Social Security Number (INSEE) ≥ 1 **ou** France Passport Number ≥ 1<br>`RGL-ALB-C2-DonneesPerso-ODB` (OneDriveForBusiness) : Credit Card Number ≥ 1 **ou** International Banking Account Number (IBAN) ≥ 1 **ou** France Social Security Number (INSEE) ≥ 1 **ou** France Passport Number ≥ 1<br>`RGL-ALB-C2-DonneesPerso-SPO` (SharePoint) : Credit Card Number ≥ 1 **ou** International Banking Account Number (IBAN) ≥ 1 **ou** France Social Security Number (INSEE) ≥ 1 **ou** France Passport Number ≥ 1 |
-| `POL-ALB-C3-Fichiers` | C3 - Très confidentiel > Marquage uniquement | OneDrive — comptes membres de `GRP-LBL-Pilote`<br>SharePoint — site du lab (`-SharePointSiteUrl`) | `RGL-ALB-C3-Fichiers-ODB` (OneDriveForBusiness) : LAB - Code projet sensible ≥ 1 **ou** France Social Security Number (INSEE) ≥ 10<br>`RGL-ALB-C3-Fichiers-SPO` (SharePoint) : LAB - Code projet sensible ≥ 1 **ou** France Social Security Number (INSEE) ≥ 10 |
-| `POL-ALB-C3-Messagerie` | C3 - Très confidentiel > Destinataires spécifiques (repli : C3 - Très confidentiel > Marquage uniquement) | Exchange — courriels envoyés par les membres de `GRP-LBL-Pilote` | `RGL-ALB-C3-Messagerie-Contenu` (Exchange) : LAB - Code projet sensible ≥ 1 **ou** France Social Security Number (INSEE) ≥ 10<br>`RGL-ALB-C3-Messagerie-Objet` (Exchange) : objet correspondant à `PRJ-[A-Z]{4}-[0-9]{4}` |
+| `POL-ALB-C1-Doliprane` | C1 - Interne | Exchange — courriels envoyés par les membres de `GRP-ALB-Pilote`<br>OneDrive — comptes membres de `GRP-ALB-Pilote`<br>SharePoint — site du lab (`-SharePointSiteUrl`) | `RGL-ALB-C1-Doliprane-EXO` (Exchange) : LAB - Projet Doliprane ≥ 1 (confiance élevée)<br>`RGL-ALB-C1-Doliprane-EXO-Objet` (Exchange) : objet correspondant à `(?i)projet\s+(doliprane)\b`<br>`RGL-ALB-C1-Doliprane-ODB` (OneDriveForBusiness) : LAB - Projet Doliprane ≥ 1 (confiance élevée)<br>`RGL-ALB-C1-Doliprane-SPO` (SharePoint) : LAB - Projet Doliprane ≥ 1 (confiance élevée) |
+| `POL-ALB-C2-Delta` | C2 - Confidentiel > Tous les collaborateurs (repli : C2 - Confidentiel > Détection automatique) | Exchange — courriels envoyés par les membres de `GRP-ALB-Pilote`<br>OneDrive — comptes membres de `GRP-ALB-Pilote`<br>SharePoint — site du lab (`-SharePointSiteUrl`) | `RGL-ALB-C2-Delta-EXO` (Exchange) : LAB - Projet Delta ≥ 1 (confiance élevée) **ou** Credit Card Number ≥ 1 **ou** International Banking Account Number (IBAN) ≥ 1 **ou** France Social Security Number (INSEE) ≥ 1 **ou** France Passport Number ≥ 1<br>`RGL-ALB-C2-Delta-EXO-Objet` (Exchange) : objet correspondant à `(?i)projet\s+(delta)\b`<br>`RGL-ALB-C2-Delta-ODB` (OneDriveForBusiness) : LAB - Projet Delta ≥ 1 (confiance élevée) **ou** Credit Card Number ≥ 1 **ou** International Banking Account Number (IBAN) ≥ 1 **ou** France Social Security Number (INSEE) ≥ 1 **ou** France Passport Number ≥ 1<br>`RGL-ALB-C2-Delta-SPO` (SharePoint) : LAB - Projet Delta ≥ 1 (confiance élevée) **ou** Credit Card Number ≥ 1 **ou** International Banking Account Number (IBAN) ≥ 1 **ou** France Social Security Number (INSEE) ≥ 1 **ou** France Passport Number ≥ 1 |
+| `POL-ALB-C3-Saturne` | C3 - Très confidentiel > Détection automatique | Exchange — courriels envoyés par les membres de `GRP-ALB-Pilote`<br>OneDrive — comptes membres de `GRP-ALB-Pilote`<br>SharePoint — site du lab (`-SharePointSiteUrl`) | `RGL-ALB-C3-Saturne-EXO` (Exchange) : LAB - Projet Saturne ≥ 1 (confiance élevée) **ou** France Social Security Number (INSEE) ≥ 10<br>`RGL-ALB-C3-Saturne-EXO-Objet` (Exchange) : objet correspondant à `(?i)projet\s+(saturne)\b`<br>`RGL-ALB-C3-Saturne-ODB` (OneDriveForBusiness) : LAB - Projet Saturne ≥ 1 (confiance élevée) **ou** France Social Security Number (INSEE) ≥ 10<br>`RGL-ALB-C3-Saturne-SPO` (SharePoint) : LAB - Projet Saturne ≥ 1 (confiance élevée) **ou** France Social Security Number (INSEE) ≥ 10 |
+| `POL-ALB-C3-Pegase` | C3 - Très confidentiel > Restreint (chiffré) (repli : C3 - Très confidentiel > Détection automatique) | Exchange — courriels envoyés par les membres de `GRP-ALB-Pilote`<br>OneDrive — comptes membres de `GRP-ALB-Pilote`<br>SharePoint — site du lab (`-SharePointSiteUrl`) | `RGL-ALB-C3-Pegase-EXO` (Exchange) : LAB - Projet Pégase ≥ 1 (confiance élevée)<br>`RGL-ALB-C3-Pegase-EXO-Objet` (Exchange) : objet correspondant à `(?i)projet\s+(p[ée]gase)\b`<br>`RGL-ALB-C3-Pegase-ODB` (OneDriveForBusiness) : LAB - Projet Pégase ≥ 1 (confiance élevée)<br>`RGL-ALB-C3-Pegase-SPO` (SharePoint) : LAB - Projet Pégase ≥ 1 (confiance élevée) |
 
 L'**étiquette de repli** sert quand l'étiquette cible n'existe pas : profil `marquage-seul`, ou Azure Rights Management inactif (étiquettes chiffrées ignorées). Le service n'ajoute pas les marquages visuels (en-tête, pied de page, filigrane) aux documents qu'il étiquette, seulement aux courriels ; le chiffrement, lui, s'applique.
 
-Contraintes vérifiées avant toute écriture : étiquette non parente ; pour OneDrive et SharePoint, chiffrement par modèle sans expiration uniquement (« Destinataires spécifiques » est réservée à Exchange) ; portée Exchange et OneDrive restreinte au groupe pilote ; SharePoint limité à des sites nommés ; conditions propres à Exchange (objet, destinataires…) refusées ailleurs.
+Contraintes vérifiées avant toute écriture : étiquette non parente ; pour OneDrive et SharePoint, chiffrement par modèle sans expiration uniquement (« Destinataires spécifiques » est réservée à Exchange) ; portée Exchange et OneDrive restreinte au groupe pilote ; SharePoint limité à des sites nommés ; conditions propres à Exchange (objet, destinataires…) refusées ailleurs. Les règles « Objet » cherchent « projet » suivi du nom de code.
 
 ## Étiquetage automatique dans Office (côté client) — à configurer dans le portail
 
-Étiquetage automatique et recommandé dans Word, Excel, PowerPoint et Outlook (côté client). Ces conditions se configurent dans le portail Purview, sur la page « Étiquetage automatique pour les fichiers et les e-mails » de chaque étiquette : Security & Compliance PowerShell ne documente pas leur format. Get-AutoLabelInventory.ps1 vérifie qu'elles sont présentes ; la batterie (Invoke-AutoLabelTestBattery.ps1) vérifie leur effet.
+Étiquetage automatique dans Word, Excel, PowerPoint et Outlook (côté client). Ces conditions se configurent dans le portail Purview, sur la page « Étiquetage automatique pour les fichiers et les e-mails » de chaque étiquette : Security & Compliance PowerShell ne documente pas leur format. Elles sont portées par des sous-étiquettes propres au lab (LBL-C2-Auto, LBL-C3-Auto, LBL-C3-Restreint), publiées au seul GRP-ALB-Pilote : le groupe du lab manuel ne voit ni ces étiquettes ni leurs effets. Get-AutoLabelInventory.ps1 vérifie qu'elles sont présentes ; la batterie (Invoke-AutoLabelTestBattery.ps1) vérifie leur effet. Doliprane (C1) n'a pas de condition Office : C1 est déjà l'étiquette par défaut ; le service classe en C1 l'existant non étiqueté.
 
 | Étiquette | Mode | Conditions (au moins une) | Message à l'utilisateur |
 | --- | --- | --- | --- |
-| C2 - Confidentiel > Marquage uniquement (`LBL-C2-Marquage`) | recommandée | Credit Card Number ≥ 1 ; International Banking Account Number (IBAN) ≥ 1 ; France Social Security Number (INSEE) ≥ 1 ; France Passport Number ≥ 1 | Ce contenu comporte des données personnelles ou bancaires. L'étiquette C2 - Confidentiel est recommandée. |
-| C3 - Très confidentiel > Marquage uniquement (`LBL-C3-Marquage`) | automatique | LAB - Code projet sensible ≥ 1 ; France Social Security Number (INSEE) ≥ 10 | Ce contenu mentionne un projet sensible ou un volume important de données personnelles : l'étiquette C3 - Très confidentiel a été appliquée automatiquement. |
+| C2 - Confidentiel > Détection automatique (`LBL-C2-Auto`) | automatique | LAB - Projet Delta ≥ 1 (confiance élevée) **ou** Credit Card Number ≥ 1 **ou** International Banking Account Number (IBAN) ≥ 1 **ou** France Social Security Number (INSEE) ≥ 1 **ou** France Passport Number ≥ 1 | Projet Delta ou données personnelles détectés : l'étiquette C2 - Confidentiel a été appliquée automatiquement. |
+| C3 - Très confidentiel > Détection automatique (`LBL-C3-Auto`) | automatique | LAB - Projet Saturne ≥ 1 (confiance élevée) **ou** LAB - Projet Pégase ≥ 1 (confiance élevée) **ou** France Social Security Number (INSEE) ≥ 10 | Projet sensible ou volume important de données personnelles détectés : l'étiquette C3 - Très confidentiel a été appliquée automatiquement. |
+| C3 - Très confidentiel > Restreint (chiffré) (`LBL-C3-Restreint`) | automatique | LAB - Projet Pégase ≥ 1 (confiance élevée) | Projet Pégase détecté : l'étiquette C3 - Restreint (chiffrée) a été appliquée automatiquement. |
 
 Mode opératoire : [pas-à-pas P03](../pas-a-pas/P03-Configurer-l-etiquetage-automatique-dans-Office.md).
 
 ## Groupe pilote
 
-`GRP-LBL-Pilote` : Comptes de test des labs de labellisation (groupe de sécurité à extension messagerie). Partagé avec le lab manuel ; créé vide s'il n'existe pas.
+`GRP-ALB-Pilote` : Comptes de test du lab de labellisation automatique (segment étiqueté automatiquement), distincts de ceux du lab manuel. Créé vide s'il n'existe pas. Le groupe du lab manuel (`GRP-LBL-Pilote`) n'est jamais modifié.
 
 ---
 [← Prérequis](02-prerequis.md) · [Sommaire](README.md) · [Déploiement →](04-deploiement.md)

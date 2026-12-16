@@ -8,10 +8,11 @@ Les captures (`captures/Pxx-nn.png`) et les vidéos (`videos/Vxx.mp4`) sont réa
 | --- | --- |
 | Déploiement | `Deploy-AutoLabeling.ps1 -Apply` exécuté ; étiquettes visibles dans Office (jusqu'à 24 h) |
 | Conditions Office | P03 fait et propagé (inventaire : `Conditions Office` à Présent) |
+| Segments | A et B dans `GRP-ALB-Pilote`, C dans `GRP-LBL-Pilote` (lab manuel), H hors des deux ; ligne Segment à OK |
 | Simulation | lancée au moins 12 heures avant P06 et P07, documents déposés et courriels envoyés pendant qu'elle tourne |
 | Application | pour P07 et P08 (fin), stratégies passées en `Enable` plusieurs heures avant |
-| Comptes | A et B dans `GRP-LBL-Pilote` ; compte hors pilote H ; licences adaptées |
-| PC Windows | Microsoft 365 Apps à jour connectées avec A ; navigateur avec une fenêtre privée pour B ; client Purview Information Protection pour P09 |
+| Licences | E5 ou E5 Compliance pour A et B |
+| PC Windows | Microsoft 365 Apps à jour connectées avec A ; second profil Windows ou second poste avec C pour P05 ; navigateur avec une fenêtre privée pour B ; client Purview Information Protection pour P09 |
 | Documents d'essai | `tests/documents` copié sur le PC ; on travaille sur des copies |
 | Enregistrement vidéo | Outil Capture d'écran de Windows 11 (mode vidéo) ou Clipchamp |
 | Application Claude | ouverte, utilisation de l'ordinateur autorisée pour Word, Excel, PowerPoint, Outlook, le navigateur et l'outil Capture |

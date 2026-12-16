@@ -23,7 +23,6 @@ from reportlab.pdfgen import canvas
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "tests" / "documents"
 BANNER = "Document fictif — lab de labellisation automatique. Données inventées, aucune donnée réelle."
-PROJECT = "PRJ-ORIO-2027"
 
 
 # ------------------------------------------------------------------ numéros fictifs valides
@@ -59,25 +58,33 @@ NIR_BASE, NIR_KEY = insee(1, 84, 5, "75", 112, 345)
 PASSPORT = "18AB12345"
 
 # ------------------------------------------------------------------ Word
+# Les textes n'emploient le mot « projet » qu'à côté du nom de code visé, pour ne déclencher que le type attendu.
 WORD = [
     ("Note-de-service.docx", "Note de service — fermeture du bâtiment le 26 décembre",
      ["Le bâtiment principal sera fermé le vendredi 26 décembre. Le télétravail est la règle ce jour-là.",
-      "Les demandes d'accès exceptionnel sont à adresser à l'accueil (adresse fictive).",
-      "Aucune donnée sensible : ce document ne doit recevoir aucune étiquette automatique."]),
+      "Le delta de stock constaté à l'inventaire sera régularisé en janvier.",
+      "Aucune donnée sensible : le mot « delta » seul, sans contexte, ne suffit pas (confiance moyenne). Aucune étiquette automatique attendue."]),
     ("Fiche-client.docx", "Fiche client — Société Exemple Démo",
      ["Client : Société Exemple Démo (fictive). Interlocuteur : Mme Démo (fictive).",
       f"Coordonnées bancaires pour prélèvement — IBAN : {IBAN} — BIC : DEMOFRPPXXX (fictif).",
       f"Carte bancaire Visa enregistrée pour les frais de dossier : {CARD_TXT}, date d'expiration 12/28.",
-      "Attendu : données bancaires (IBAN, carte) → C2 - Confidentiel recommandée dans Word, appliquée par la stratégie POL-ALB-C2-DonneesPerso."]),
+      "Attendu : données bancaires → niveau C2."]),
     ("Dossier-salarie.docx", "Dossier salarié — fiche administrative",
      ["Nom : Salarié Fictif. Service : Exploitation.",
       f"Numéro de sécurité sociale : {NIR_BASE} {NIR_KEY}.",
       f"Numéro de passeport : {PASSPORT} (passeport français, fictif).",
-      "Attendu : données personnelles → C2 - Confidentiel recommandée dans Word, appliquée par la stratégie POL-ALB-C2-DonneesPerso."]),
-    ("Compte-rendu-projet-ORION.docx", f"Compte rendu — comité du projet {PROJECT}",
-     [f"Projet sensible {PROJECT} (nom de code ORION) : point d'avancement du comité stratégique.",
-      "Décisions : poursuite de l'étude de faisabilité, revue juridique au prochain comité.",
-      "Attendu : code projet → C3 - Très confidentiel appliquée automatiquement dans Word et par POL-ALB-C3-Fichiers."]),
+      "Attendu : données personnelles → niveau C2."]),
+    ("Note-projet-Doliprane.docx", "Note d'information — projet Doliprane",
+     ["Le projet Doliprane réorganise l'accueil du site principal : nouvelle signalétique et horaires étendus.",
+      "Document interne sans caractère confidentiel. Attendu : niveau C1 (classement de l'existant par le service)."]),
+    ("Compte-rendu-projet-Delta.docx", "Compte rendu — comité de pilotage du projet Delta",
+     ["Le projet Delta (refonte de la chaîne logistique) avance conformément au planning.",
+      "Décisions : choix du prestataire reporté au prochain comité ; budget confirmé.",
+      "Attendu : niveau C2, appliqué automatiquement."]),
+    ("Strategie-projet-Pegase.docx", "Stratégie — projet Pégase",
+     ["Le projet Pégase (nom de code d'une opération de rapprochement) est le plus sensible du portefeuille.",
+      "Liste de diffusion restreinte ; aucune copie hors du cercle des initiés.",
+      "Attendu : plus haut niveau, C3 > Restreint (chiffré) ; sans chiffrement disponible, C3 > Détection automatique."]),
 ]
 
 
@@ -97,7 +104,7 @@ def word(name, title, paras):
 def excel():
     wb = Workbook(); ws = wb.active; ws.title = "Export RH"
     ws["A1"] = BANNER; ws["A1"].font = Font(italic=True, color="808080", size=9)
-    ws["A2"] = "Export RH — numéros de sécurité sociale (INSEE) des salariés fictifs. Attendu : C3 - Très confidentiel (10 occurrences ou plus)."
+    ws["A2"] = "Export RH — numéros de sécurité sociale (INSEE) des salariés fictifs. Attendu : niveau C3 (10 occurrences ou plus)."
     ws["A2"].font = Font(bold=True)
     ws.append([])
     ws.append(["Matricule", "Nom (fictif)", "Numéro de sécurité sociale", "Service"])
@@ -113,16 +120,16 @@ def excel():
     wb.save(OUT / "Export-RH.xlsx")
 
 
-# ------------------------------------------------------------------ PowerPoint : code projet
+# ------------------------------------------------------------------ PowerPoint : projet Saturne
 def powerpoint():
     prs = Presentation(); prs.slide_width = Inches(13.333); prs.slide_height = Inches(7.5)
     s = prs.slides.add_slide(prs.slide_layouts[0])
-    s.shapes.title.text = f"Comité stratégique — projet {PROJECT}"
-    s.placeholders[1].text = BANNER + "\nAttendu : C3 - Très confidentiel (code projet sensible)"
+    s.shapes.title.text = "Comité stratégique — projet Saturne"
+    s.placeholders[1].text = BANNER + "\nAttendu : niveau C3"
     s = prs.slides.add_slide(prs.slide_layouts[1])
     s.shapes.title.text = "Calendrier (fictif)"
     tf = s.placeholders[1].text_frame
-    tf.text = f"T1 : étude d'opportunité du projet {PROJECT}"
+    tf.text = "T1 : étude d'opportunité"
     for t in ("T2 : négociation", "T3 : annonce", "T4 : intégration"):
         tf.add_paragraph().text = t
     for shape in s.placeholders:
@@ -130,7 +137,7 @@ def powerpoint():
             for run in para.runs:
                 run.font.size = PPt(24)
     prs.core_properties.title = "Comité stratégique"
-    prs.save(OUT / "Comite-strategique-ORION.pptx")
+    prs.save(OUT / "Comite-projet-Saturne.pptx")
 
 
 # ------------------------------------------------------------------ PDF : étiqueté par le service seulement
@@ -140,8 +147,8 @@ def pdf():
     y = 800
     for line, size in [(BANNER, 8), ("Relevé de compte — Société Exemple Démo (fictive)", 14),
                        (f"IBAN : {IBAN2}", 11), ("BIC : TESTFRPPXXX (fictif)", 11),
-                       ("Attendu : C2 - Confidentiel par la stratégie POL-ALB-C2-DonneesPerso (OneDrive, SharePoint),", 9),
-                       ("si la prise en charge des PDF est activée. L'étiquetage dans Office ne s'applique pas aux PDF.", 9)]:
+                       ("Attendu : niveau C2 par le service (OneDrive, SharePoint), si la prise en charge des PDF est activée.", 9),
+                       ("L'étiquetage dans Office ne s'applique pas aux PDF.", 9)]:
         c.setFont("Helvetica", size); c.drawString(50, y, line); y -= size + 14
     c.save()
 
@@ -149,90 +156,113 @@ def pdf():
 # ------------------------------------------------------------------ courriels et attendus
 MAILS = f"""# Modèles de courriels (tests Exchange et Outlook)
 
-Contenu fictif. Copier-coller dans Outlook (bureau ou web). Comptes : **A** et **B** membres de `GRP-LBL-Pilote`,
-**H** hors pilote. L'étiquetage automatique d'Exchange ne concerne que les courriels **envoyés ou reçus** pendant
-que la stratégie tourne (en simulation ou en application), jamais ceux déjà présents dans les boîtes.
+Contenu fictif. Copier-coller dans Outlook (bureau ou web).
 
-## M1 — Données bancaires dans le corps (stratégie POL-ALB-C2-DonneesPerso)
+| Compte | Groupe | Rôle |
+| --- | --- | --- |
+| **A**, **B** | `GRP-ALB-Pilote` | segment étiqueté automatiquement (ce lab) |
+| **C** | `GRP-LBL-Pilote` | segment du lab manuel, pour comparer |
+| **H** | aucun | hors pilote |
 
-- De : A — À : B
-- Objet : Coordonnées de prélèvement
+L'étiquetage automatique d'Exchange ne concerne que les courriels **envoyés ou reçus** pendant que la stratégie tourne
+(en simulation ou en application), jamais ceux déjà présents dans les boîtes. Seuls les messages **envoyés par A ou B**
+sont dans le périmètre.
+
+## M1 — Données bancaires (POL-ALB-C2-Delta)
+
+- De : A — À : B — Objet : Coordonnées de prélèvement
 - Corps : Bonjour, voici l'IBAN du client pour le prélèvement : {IBAN}. Cordialement.
-- Étiquette : laisser Outlook proposer (recommandation C2 dans Outlook) ; si vous choisissez vous-même C1, la stratégie ne la remplace pas.
-- Attendu (service) : C2 - Confidentiel > Tous les collaborateurs (repli : Marquage uniquement).
+- Attendu : C2 - Confidentiel > Tous les collaborateurs (repli : Détection automatique).
 
-## M2 — Code projet dans l'objet (stratégie POL-ALB-C3-Messagerie, règle Objet)
+## M2 — Projet Pégase dans l'objet (POL-ALB-C3-Pegase, règle Objet)
 
-- De : A — À : B
-- Objet : Point d'étape {PROJECT}
+- De : A — À : B — Objet : Point d'étape projet Pégase
 - Corps : Bonjour, point d'étape jeudi 10 h. Merci.
-- Attendu (service) : C3 - Très confidentiel > Destinataires spécifiques, Ne pas transférer (repli : Marquage uniquement).
+- Attendu : C3 - Très confidentiel > Restreint, chiffré : ni transfert, ni impression, ni copie (repli : Détection automatique).
 
-## M3 — Fichier de masse en pièce jointe (stratégie POL-ALB-C3-Messagerie, règle Contenu)
+## M3 — Fichier de masse en pièce jointe (POL-ALB-C3-Saturne)
 
-- De : A — À : B
-- Objet : Export RH du mois
-- Pièce jointe : Export-RH.xlsx
-- Attendu (service) : C3 (le message est étiqueté, pas la pièce jointe). La stratégie C2 correspond aussi : la plus sensible l'emporte.
+- De : A — À : B — Objet : Export RH du mois — Pièce jointe : Export-RH.xlsx
+- Attendu : C3 - Très confidentiel > Détection automatique (le message est étiqueté, pas la pièce jointe). La stratégie C2 correspond aussi : la plus sensible l'emporte.
 
-## M4 — Rien de sensible
+## M4 — Projet Saturne dans l'objet (POL-ALB-C3-Saturne, règle Objet)
 
-- De : A — À : B
-- Objet : Planning de la recette
-- Corps : Bonjour, la recette démarre lundi à 9 h.
-- Attendu : aucune étiquette automatique ; l'étiquetage obligatoire demande à A de choisir une étiquette avant l'envoi.
+- De : A — À : B — Objet : Projet Saturne : ordre du jour du comité
+- Attendu : C3 - Très confidentiel > Détection automatique.
 
-## M5 — Hors périmètre
+## M5 — Projet Delta dans le corps (POL-ALB-C2-Delta)
 
-- De : H (hors pilote) — À : A
-- Objet : Coordonnées de prélèvement
-- Corps : identique à M1.
-- Attendu : aucune étiquette (l'expéditeur n'est pas membre de GRP-LBL-Pilote).
+- De : A — À : B — Objet : Avancement
+- Corps : Le comité de pilotage du projet Delta est avancé à mardi.
+- Attendu : C2 - Confidentiel > Tous les collaborateurs (repli : Détection automatique).
 
-## M6 — Recommandation dans Outlook (côté client)
+## M6 — Projet Doliprane dans le corps (POL-ALB-C1-Doliprane)
+
+- De : A — À : B — Objet : Nouvelle signalétique
+- Corps : Le projet Doliprane démarre lundi à l'accueil.
+- Attendu : C1 - Interne, si A n'a pas déjà choisi d'étiquette (un choix manuel n'est jamais remplacé).
+
+## M7 — Rien de sensible
+
+- De : A — À : B — Objet : Planning de la recette — Corps : la recette démarre lundi à 9 h.
+- Attendu : aucune étiquette automatique ; l'étiquetage obligatoire demande à A de choisir avant l'envoi.
+
+## M8 — Hors périmètre
+
+- De : H — À : A — même contenu que M1.
+- Attendu : aucune étiquette (H n'est pas dans GRP-ALB-Pilote).
+
+## M9 — Comparaison avec le lab manuel
+
+- De : C (GRP-LBL-Pilote) — À : B — même objet que M2 (projet Pégase).
+- Attendu : aucune étiquette automatique ; C doit choisir lui-même (étiquetage obligatoire du lab manuel). C'est le contraste à montrer avec M2.
+
+## M10 — Dans Outlook, avant l'envoi (côté client)
 
 - De : A, nouveau message dans Outlook pour Windows ou Outlook sur le web
-- Corps : coller « Numéro de sécurité sociale : {NIR_BASE} {NIR_KEY} »
-- Attendu : bandeau de recommandation C2 - Confidentiel > Marquage uniquement avant l'envoi.
+- Corps : « Point sur le projet Saturne »
+- Attendu : C3 - Très confidentiel > Détection automatique appliquée dans le message, avant l'envoi. Même essai avec le compte C : rien.
 """
 
+C2A, C3A, C3R = "LBL-C2-Auto", "LBL-C3-Auto", "LBL-C3-Restreint"
+def doc(f, contenu, cmode, cetq, crepli, strat, setq, srepli):
+    return {"fichier": f, "contenu": contenu, "client": {"mode": cmode, "etiquette": cetq, "repli": crepli},
+            "service": {"strategie": strat, "etiquette": setq, "repli": srepli}}
 ATTENDUS = {
-    "description": "Résultats attendus par document d'essai et par courriel. client = étiquetage dans Office (Set-FileLabel -AutoLabel pour la batterie) ; service = stratégies d'étiquetage automatique (profil complet ; entre parenthèses l'étiquette de repli du profil marquage-seul).",
+    "description": "Résultats attendus par document d'essai et par courriel, pour un compte du segment automatique (GRP-ALB-Pilote). client = étiquetage dans Office (Set-FileLabel -AutoLabel pour la batterie) ; service = stratégies d'étiquetage automatique. etiquette : profil complet ; repli : étiquette appliquée quand la première n'existe pas (profil marquage-seul). Pour un compte du lab manuel (GRP-LBL-Pilote), aucune étiquette automatique n'est attendue.",
+    "niveaux": {"Pégase": "C3 > Restreint (chiffré), le plus haut niveau", "Saturne": "C3", "Delta": "C2", "Doliprane": "C1"},
     "documents": [
-        {"fichier": "Note-de-service.docx", "contenu": "aucune donnée sensible",
-         "client": {"mode": "Aucune", "etiquette": None}, "service": {"strategie": None, "etiquette": None, "repli": None}},
-        {"fichier": "Fiche-client.docx", "contenu": "1 IBAN, 1 numéro de carte bancaire",
-         "client": {"mode": "Recommend", "etiquette": "LBL-C2-Marquage"},
-         "service": {"strategie": "POL-ALB-C2-DonneesPerso", "etiquette": "LBL-C2-Collaborateurs", "repli": "LBL-C2-Marquage"}},
-        {"fichier": "Dossier-salarie.docx", "contenu": "1 numéro de sécurité sociale, 1 numéro de passeport",
-         "client": {"mode": "Recommend", "etiquette": "LBL-C2-Marquage"},
-         "service": {"strategie": "POL-ALB-C2-DonneesPerso", "etiquette": "LBL-C2-Collaborateurs", "repli": "LBL-C2-Marquage"}},
-        {"fichier": "Compte-rendu-projet-ORION.docx", "contenu": f"code projet {PROJECT}",
-         "client": {"mode": "Automatic", "etiquette": "LBL-C3-Marquage"},
-         "service": {"strategie": "POL-ALB-C3-Fichiers", "etiquette": "LBL-C3-Marquage", "repli": "LBL-C3-Marquage"}},
-        {"fichier": "Export-RH.xlsx", "contenu": "12 numéros de sécurité sociale",
-         "client": {"mode": "Automatic", "etiquette": "LBL-C3-Marquage"},
-         "service": {"strategie": "POL-ALB-C3-Fichiers", "etiquette": "LBL-C3-Marquage", "repli": "LBL-C3-Marquage"}},
-        {"fichier": "Comite-strategique-ORION.pptx", "contenu": f"code projet {PROJECT}",
-         "client": {"mode": "Automatic", "etiquette": "LBL-C3-Marquage"},
-         "service": {"strategie": "POL-ALB-C3-Fichiers", "etiquette": "LBL-C3-Marquage", "repli": "LBL-C3-Marquage"}},
-        {"fichier": "Releve-bancaire.pdf", "contenu": "1 IBAN (PDF)",
-         "client": {"mode": "NonApplicable", "etiquette": None},
-         "service": {"strategie": "POL-ALB-C2-DonneesPerso", "etiquette": "LBL-C2-Collaborateurs", "repli": "LBL-C2-Marquage"}},
+        doc("Note-de-service.docx", "aucune donnée sensible (« delta » sans contexte)", "Aucune", None, None, None, None, None),
+        doc("Fiche-client.docx", "1 IBAN, 1 numéro de carte bancaire", "Automatic", C2A, C2A, "POL-ALB-C2-Delta", "LBL-C2-Collaborateurs", C2A),
+        doc("Dossier-salarie.docx", "1 numéro de sécurité sociale, 1 numéro de passeport", "Automatic", C2A, C2A, "POL-ALB-C2-Delta", "LBL-C2-Collaborateurs", C2A),
+        doc("Note-projet-Doliprane.docx", "projet Doliprane", "Aucune", None, None, "POL-ALB-C1-Doliprane", "LBL-C1", "LBL-C1"),
+        doc("Compte-rendu-projet-Delta.docx", "projet Delta", "Automatic", C2A, C2A, "POL-ALB-C2-Delta", "LBL-C2-Collaborateurs", C2A),
+        doc("Comite-projet-Saturne.pptx", "projet Saturne", "Automatic", C3A, C3A, "POL-ALB-C3-Saturne", C3A, C3A),
+        doc("Export-RH.xlsx", "12 numéros de sécurité sociale", "Automatic", C3A, C3A, "POL-ALB-C3-Saturne", C3A, C3A),
+        doc("Strategie-projet-Pegase.docx", "projet Pégase", "Automatic", C3R, C3A, "POL-ALB-C3-Pegase", C3R, C3A),
+        doc("Releve-bancaire.pdf", "1 IBAN (PDF)", "NonApplicable", None, None, "POL-ALB-C2-Delta", "LBL-C2-Collaborateurs", C2A),
     ],
     "courriels": [
-        {"id": "M1", "contenu": "IBAN dans le corps", "strategie": "POL-ALB-C2-DonneesPerso", "etiquette": "LBL-C2-Collaborateurs", "repli": "LBL-C2-Marquage"},
-        {"id": "M2", "contenu": "code projet dans l'objet", "strategie": "POL-ALB-C3-Messagerie", "etiquette": "LBL-C3-Specifique", "repli": "LBL-C3-Marquage"},
-        {"id": "M3", "contenu": "Export-RH.xlsx en pièce jointe", "strategie": "POL-ALB-C3-Messagerie", "etiquette": "LBL-C3-Specifique", "repli": "LBL-C3-Marquage"},
-        {"id": "M4", "contenu": "rien de sensible", "strategie": None, "etiquette": None, "repli": None},
-        {"id": "M5", "contenu": "IBAN, expéditeur hors pilote", "strategie": None, "etiquette": None, "repli": None},
+        {"id": "M1", "contenu": "IBAN dans le corps", "strategie": "POL-ALB-C2-Delta", "etiquette": "LBL-C2-Collaborateurs", "repli": C2A},
+        {"id": "M2", "contenu": "projet Pégase dans l'objet", "strategie": "POL-ALB-C3-Pegase", "etiquette": C3R, "repli": C3A},
+        {"id": "M3", "contenu": "Export-RH.xlsx en pièce jointe", "strategie": "POL-ALB-C3-Saturne", "etiquette": C3A, "repli": C3A},
+        {"id": "M4", "contenu": "projet Saturne dans l'objet", "strategie": "POL-ALB-C3-Saturne", "etiquette": C3A, "repli": C3A},
+        {"id": "M5", "contenu": "projet Delta dans le corps", "strategie": "POL-ALB-C2-Delta", "etiquette": "LBL-C2-Collaborateurs", "repli": C2A},
+        {"id": "M6", "contenu": "projet Doliprane dans le corps", "strategie": "POL-ALB-C1-Doliprane", "etiquette": "LBL-C1", "repli": "LBL-C1"},
+        {"id": "M7", "contenu": "rien de sensible", "strategie": None, "etiquette": None, "repli": None},
+        {"id": "M8", "contenu": "IBAN, expéditeur hors pilote", "strategie": None, "etiquette": None, "repli": None},
+        {"id": "M9", "contenu": "projet Pégase, expéditeur du lab manuel (GRP-LBL-Pilote)", "strategie": None, "etiquette": None, "repli": None},
     ],
-    "valeurs": {"carte": CARD_TXT, "iban": IBAN, "iban_pdf": IBAN2, "insee": f"{NIR_BASE} {NIR_KEY}", "passeport": PASSPORT, "code_projet": PROJECT},
+    "valeurs": {"carte": CARD_TXT, "iban": IBAN, "iban_pdf": IBAN2, "insee": f"{NIR_BASE} {NIR_KEY}", "passeport": PASSPORT,
+                "projets": ["Pégase", "Saturne", "Delta", "Doliprane"]},
 }
 
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("*"):
+        if old.suffix in (".docx", ".xlsx", ".pptx", ".pdf"):
+            old.unlink()
     for w in WORD:
         word(*w)
     excel()

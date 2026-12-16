@@ -1,0 +1,24 @@
+{
+  "Name": "LBL-C2-Auto",
+  "DisplayName": "Détection automatique",
+  "ParentId": "LBL-C2",
+  "Tooltip": "Confidentiel, posée d'après le contenu (projet Delta, données personnelles ou bancaires). En-tête et pied de page, sans chiffrement.",
+  "Comment": "Lab labellisation automatique — sous-étiquette du segment automatique, porteuse des conditions Office. Publiée au seul GRP-ALB-Pilote (segment automatique) par POL-LBL-PiloteAuto.",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#EF6C00"
+  },
+  "ApplyContentMarkingHeaderEnabled": true,
+  "ApplyContentMarkingHeaderText": "C2 - CONFIDENTIEL",
+  "ApplyContentMarkingHeaderAlignment": "Center",
+  "ApplyContentMarkingHeaderFontSize": 10,
+  "ApplyContentMarkingHeaderFontColor": "#EF6C00",
+  "ApplyContentMarkingFooterEnabled": true,
+  "ApplyContentMarkingFooterText": "C2 - CONFIDENTIEL — étiquette posée automatiquement d'après le contenu",
+  "ApplyContentMarkingFooterAlignment": "Left",
+  "ApplyContentMarkingFooterFontSize": 8,
+  "ApplyContentMarkingFooterFontColor": "#EF6C00"
+}

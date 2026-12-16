@@ -25,7 +25,7 @@ Une licence E3 ou Business Premium ne suffit pas : sans licence adaptée, la pag
 | Journal d'audit unifié activé | exigé par la simulation |
 | Étiquettes activées pour SharePoint et OneDrive (`EnableAIPIntegration`) | sans elles, OneDrive et SharePoint ne sont pas étiquetés |
 | Prise en charge des PDF (facultatif) | sinon `Releve-bancaire.pdf` est ignoré par le service |
-| Site SharePoint du lab, indexé | portée SharePoint des stratégies (`-SharePointSiteUrl`) ; un site non indexé ne peut pas être ajouté |
+| Site SharePoint du lab automatique, distinct de celui du lab manuel, indexé | portée SharePoint des stratégies (`-SharePointSiteUrl`) ; un site non indexé ne peut pas être ajouté |
 | Moins de 100 stratégies d'étiquetage automatique, moins de 10 paquets de règles personnalisés | limites du service |
 | Région prise en charge | l'étiquetage automatique dépend d'un service Azure absent de certaines régions |
 
@@ -41,13 +41,14 @@ Points de terminaison : ceux du lab manuel, dans [`config/clouds.json`](../../co
 
 ## Comptes de test
 
-- `GRP-LBL-Pilote` : groupe de sécurité à extension messagerie (celui du lab manuel s'il existe).
-- Deux comptes pilotes **A** et **B**, avec boîte aux lettres, OneDrive et licence ; accès au site du lab.
-- Un compte **hors pilote** H, avec boîte aux lettres et OneDrive.
+- `GRP-ALB-Pilote` : groupe de sécurité à extension messagerie du **segment automatique**, créé par le déploiement ; distinct de `GRP-LBL-Pilote` (lab manuel).
+- Deux comptes **A** et **B** dans `GRP-ALB-Pilote`, avec boîte aux lettres, OneDrive et licence d'étiquetage automatique ; accès au site du lab.
+- Un compte **C** dans `GRP-LBL-Pilote` (lab manuel), pour comparer. Aucun compte dans les deux groupes.
+- Un compte **H** hors des deux groupes.
 
 ## Postes de test
 
-- Microsoft 365 Apps pour entreprise à jour (Word, Excel, PowerPoint, Outlook) connectées avec le compte A.
+- Microsoft 365 Apps pour entreprise à jour (Word, Excel, PowerPoint, Outlook) connectées avec le compte A, et une seconde session (autre poste ou profil) avec le compte C pour la comparaison.
 - Pour la batterie : poste Windows avec le client **Microsoft Purview Information Protection** (module `PurviewInformationProtection`, Windows PowerShell 5.1).
 
 ## Délais à prévoir

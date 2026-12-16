@@ -1,29 +1,33 @@
 {
   "name": "marquage-seul",
-  "description": "Repli sans chiffrement, si Azure Rights Management n'est pas disponible : mêmes stratégies d'étiquetage automatique, qui appliquent alors les sous-étiquettes « Marquage uniquement » (étiquette de repli de chaque stratégie).",
+  "description": "Repli sans chiffrement, si Azure Rights Management n'est pas disponible : même segment et mêmes stratégies, qui appliquent alors leur étiquette de repli « Détection automatique » (Pégase en C3 sans chiffrement, Delta en C2 sans chiffrement).",
   "cloud": "Bleu",
   "pilotGroup": {
-    "displayName": "GRP-LBL-Pilote",
-    "alias": "grp-lbl-pilote",
+    "displayName": "GRP-ALB-Pilote",
+    "alias": "grp-alb-pilote",
     "create": true,
-    "description": "Comptes de test des labs de labellisation (groupe de sécurité à extension messagerie)"
+    "description": "Comptes de test du lab de labellisation automatique (segment étiqueté automatiquement), distincts de ceux du lab manuel"
   },
+  "comparisonGroup": "GRP-LBL-Pilote",
   "labels": [
     "labels/LBL-C0.json",
     "labels/LBL-C1.json",
     "labels/LBL-C2.json",
     "labels/LBL-C2-Marquage.json",
+    "labels/LBL-C2-Auto.json",
     "labels/LBL-C3.json",
-    "labels/LBL-C3-Marquage.json"
+    "labels/LBL-C3-Marquage.json",
+    "labels/LBL-C3-Auto.json"
   ],
-  "policy": "policies/POL-LBL-Pilote.json",
+  "policy": "policies/POL-LBL-PiloteAuto.json",
   "sensitiveTypes": [
-    "sit/SIT-LAB-CodeProjet.xml"
+    "sit/SIT-LAB-Projets.xml"
   ],
   "autoLabelPolicies": [
-    "autolabel/POL-ALB-C2-DonneesPerso.json",
-    "autolabel/POL-ALB-C3-Fichiers.json",
-    "autolabel/POL-ALB-C3-Messagerie.json"
+    "autolabel/POL-ALB-C1-Doliprane.json",
+    "autolabel/POL-ALB-C2-Delta.json",
+    "autolabel/POL-ALB-C3-Saturne.json",
+    "autolabel/POL-ALB-C3-Pegase.json"
   ],
   "clientAutoLabeling": "client/etiquetage-office.json"
 }

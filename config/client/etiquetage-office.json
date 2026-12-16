@@ -1,11 +1,16 @@
 {
-  "description": "Étiquetage automatique et recommandé dans Word, Excel, PowerPoint et Outlook (côté client). Ces conditions se configurent dans le portail Purview, sur la page « Étiquetage automatique pour les fichiers et les e-mails » de chaque étiquette : Security & Compliance PowerShell ne documente pas leur format. Get-AutoLabelInventory.ps1 vérifie qu'elles sont présentes ; la batterie (Invoke-AutoLabelTestBattery.ps1) vérifie leur effet.",
+  "description": "Étiquetage automatique dans Word, Excel, PowerPoint et Outlook (côté client). Ces conditions se configurent dans le portail Purview, sur la page « Étiquetage automatique pour les fichiers et les e-mails » de chaque étiquette : Security & Compliance PowerShell ne documente pas leur format. Elles sont portées par des sous-étiquettes propres au lab (LBL-C2-Auto, LBL-C3-Auto, LBL-C3-Restreint), publiées au seul GRP-ALB-Pilote : le groupe du lab manuel ne voit ni ces étiquettes ni leurs effets. Get-AutoLabelInventory.ps1 vérifie qu'elles sont présentes ; la batterie (Invoke-AutoLabelTestBattery.ps1) vérifie leur effet. Doliprane (C1) n'a pas de condition Office : C1 est déjà l'étiquette par défaut ; le service classe en C1 l'existant non étiqueté.",
   "conditions": [
     {
-      "label": "LBL-C2-Marquage",
-      "mode": "Recommend",
+      "label": "LBL-C2-Auto",
+      "mode": "Automatic",
       "operator": "Any",
       "sensitiveTypes": [
+        {
+          "name": "LAB - Projet Delta",
+          "minCount": 1,
+          "confidence": "High"
+        },
         {
           "name": "Credit Card Number",
           "minCount": 1
@@ -23,23 +28,42 @@
           "minCount": 1
         }
       ],
-      "message": "Ce contenu comporte des données personnelles ou bancaires. L'étiquette C2 - Confidentiel est recommandée."
+      "message": "Projet Delta ou données personnelles détectés : l'étiquette C2 - Confidentiel a été appliquée automatiquement."
     },
     {
-      "label": "LBL-C3-Marquage",
+      "label": "LBL-C3-Auto",
       "mode": "Automatic",
       "operator": "Any",
       "sensitiveTypes": [
         {
-          "name": "LAB - Code projet sensible",
-          "minCount": 1
+          "name": "LAB - Projet Saturne",
+          "minCount": 1,
+          "confidence": "High"
+        },
+        {
+          "name": "LAB - Projet Pégase",
+          "minCount": 1,
+          "confidence": "High"
         },
         {
           "name": "France Social Security Number (INSEE)",
           "minCount": 10
         }
       ],
-      "message": "Ce contenu mentionne un projet sensible ou un volume important de données personnelles : l'étiquette C3 - Très confidentiel a été appliquée automatiquement."
+      "message": "Projet sensible ou volume important de données personnelles détectés : l'étiquette C3 - Très confidentiel a été appliquée automatiquement."
+    },
+    {
+      "label": "LBL-C3-Restreint",
+      "mode": "Automatic",
+      "operator": "Any",
+      "sensitiveTypes": [
+        {
+          "name": "LAB - Projet Pégase",
+          "minCount": 1,
+          "confidence": "High"
+        }
+      ],
+      "message": "Projet Pégase détecté : l'étiquette C3 - Restreint (chiffrée) a été appliquée automatiquement."
     }
   ]
 }

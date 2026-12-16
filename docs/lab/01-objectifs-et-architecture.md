@@ -2,33 +2,47 @@
 
 ## Ce que le lab démontre
 
-La **labellisation automatique** : l'étiquette de confidentialité est choisie d'après le **contenu** (types d'informations sensibles), sans attendre que l'utilisateur y pense. Microsoft Purview le fait de deux façons complémentaires, que le lab met en œuvre toutes les deux :
+La **labellisation automatique** : l'étiquette de confidentialité est choisie d'après le **contenu**, sans attendre que l'utilisateur y pense. Le lab la déploie sur un **segment** d'utilisateurs, `GRP-ALB-Pilote`, distinct du groupe du lab manuel (`GRP-LBL-Pilote`) : les deux labs tournent en parallèle, et un même document traité par un compte de chaque segment montre la différence.
+
+Microsoft Purview étiquette automatiquement de deux façons complémentaires, mises en œuvre toutes les deux :
 
 | | Dans Office (côté client) | Stratégies d'étiquetage automatique (côté service) |
 | --- | --- | --- |
 | Où | Word, Excel, PowerPoint, Outlook, pendant la saisie | Exchange (courriels envoyés ou reçus), OneDrive et SharePoint (fichiers enregistrés) |
 | Comment | conditions portées par l'étiquette | stratégie `POL-ALB-*` + règles `RGL-ALB-*` |
-| Effet | **recommander** ou **appliquer** l'étiquette ; l'utilisateur peut refuser | appliquer l'étiquette, sans interaction |
+| Effet | appliquer (ou recommander) l'étiquette | appliquer l'étiquette, sans interaction |
 | Mise au point | aucune simulation | **simulation** obligatoire avant l'application |
 | Configuration dans le lab | portail Purview (format non documenté en PowerShell), décrite dans `config/client` et contrôlée | Security & Compliance PowerShell, depuis `config/autolabel` |
-| Tests | batterie `Set-FileLabel -AutoLabel` (B01 à B11), exercices | simulation, puis application, explorateur d'activités |
+| Tests | batterie `Set-FileLabel -AutoLabel` (B01 à B13), exercices | simulation, puis application, explorateur d'activités |
 
-Le lab couvre aussi un **type d'information sensible personnalisé** (`LAB - Code projet sensible`, codes de la forme `PRJ-ABCD-1234`), à côté des types intégrés (cartes bancaires, IBAN, numéro de sécurité sociale, passeport français).
-
-Il ne couvre **pas** : les classifieurs entraînables, la correspondance exacte de données (EDM), les empreintes de documents, l'analyse optique d'images, l'étiquette par défaut des bibliothèques SharePoint, la DLP, ni les mentions de protection réglementaires (Diffusion Restreinte et au-delà).
+Il ne couvre **pas** : les classifieurs entraînables, la correspondance exacte de données (EDM), les empreintes de documents, l'étiquette par défaut des bibliothèques SharePoint, la DLP, ni les mentions de protection réglementaires.
 
 ## Règles d'étiquetage
 
-| Contenu | Office | Service |
-| --- | --- | --- |
-| au moins une carte bancaire, un IBAN, un numéro de sécurité sociale ou un numéro de passeport | **recommande** C2 - Confidentiel > Marquage uniquement | applique C2 - Confidentiel > **Tous les collaborateurs** (chiffré) — repli : Marquage uniquement |
-| un code projet sensible, ou 10 numéros de sécurité sociale ou plus | **applique** C3 - Très confidentiel > Marquage uniquement | fichiers : C3 > Marquage uniquement ; courriels : C3 > **Destinataires spécifiques** (Ne pas transférer) — repli : Marquage uniquement |
-| code projet dans l'objet d'un courriel | — | C3 > Destinataires spécifiques |
-| rien de sensible | rien : C1 - Interne par défaut (documents), choix obligatoire (courriels) | rien |
+Quatre projets portent un **nom de code**, chacun associé à un niveau, et quatre types d'informations sensibles personnalisés (`LAB - Projet …`) les reconnaissent quand un mot de contexte (« projet », « programme », « nom de code », « comité ») est proche :
 
-Les deux côtés sont volontairement différents : dans Office, l'utilisateur garde la main (une recommandation pédagogique pour C2, une application automatique pour C3, sans chiffrement surprise) ; côté service, la protection s'applique sans lui, ce qui justifie le chiffrement.
+| Contenu | Niveau | Office | Service |
+| --- | --- | --- | --- |
+| projet **Pégase** | le plus haut | C3 > **Restreint** (chiffré : ni impression, ni copie, ni transfert) | C3 > Restreint |
+| projet **Saturne**, ou 10 numéros de sécurité sociale et plus | C3 | C3 > Détection automatique | C3 > Détection automatique |
+| projet **Delta**, ou une carte bancaire, un IBAN, un numéro de sécurité sociale, un passeport | C2 | C2 > Détection automatique | C2 > **Tous les collaborateurs** (chiffré) |
+| projet **Doliprane** | C1 | — (C1 est déjà l'étiquette par défaut) | C1 - Interne : classe l'existant non étiqueté |
+| rien de sensible (« delta » sans contexte compris) | — | C1 par défaut (documents), choix obligatoire (courriels) | rien |
+
+Sans chiffrement (profil `marquage-seul`, Azure RMS inactif), Pégase et Delta reçoivent l'étiquette de repli « Détection automatique » de leur niveau.
 
 Quand plusieurs règles correspondent, l'étiquette **la plus sensible** l'emporte (Export-RH.xlsx : C2 et C3 → C3). Aucun des deux mécanismes ne remplace une étiquette **choisie à la main** ; tous deux peuvent remplacer l'étiquette **par défaut** (C1).
+
+## Deux segments
+
+| | Lab manuel | Lab automatique |
+| --- | --- | --- |
+| Groupe | `GRP-LBL-Pilote` | `GRP-ALB-Pilote` |
+| Publication | `POL-LBL-Pilote` : 9 étiquettes communes | `POL-LBL-PiloteAuto` : 9 communes + C2 > Détection automatique, C3 > Détection automatique, C3 > Restreint |
+| Office | l'utilisateur choisit (C1 par défaut, obligatoire, justification) | idem, et les conditions des trois sous-étiquettes du segment |
+| Service | rien | quatre stratégies, portées par le seul `GRP-ALB-Pilote` et le site du lab |
+
+Les conditions Office sont portées par des étiquettes : les mettre sur des étiquettes communes les étendrait au lab manuel. Elles sont donc **uniquement** sur les trois sous-étiquettes publiées au segment automatique. Un compte ne doit jamais appartenir aux deux groupes (`Test-AutoLabelTenant.ps1` le contrôle).
 
 ## Flux
 
@@ -39,43 +53,46 @@ flowchart LR
         P["Portail Purview<br/>conditions Office"]
     end
     subgraph Tenant["Tenant Microsoft 365 / Bleu"]
-        SCC["Purview (Security & Compliance)<br/>étiquettes LBL-*, POL-LBL-Pilote<br/>type LAB - Code projet sensible<br/>POL-ALB-* / RGL-ALB-*"]
-        EXO["Exchange Online<br/>courriels en transit"]
-        SPO["OneDrive / SharePoint<br/>fichiers au repos"]
+        SCC["Purview<br/>étiquettes LBL-*<br/>POL-LBL-Pilote (lab manuel)<br/>POL-LBL-PiloteAuto<br/>types LAB - Projet …<br/>POL-ALB-* / RGL-ALB-*"]
+        EXO["Exchange Online"]
+        SPO["OneDrive / SharePoint"]
         AUD["Audit, explorateur d'activités"]
     end
-    subgraph Users["Groupe pilote"]
-        O["Word, Excel, PowerPoint, Outlook"]
+    subgraph Seg["Segments"]
+        A["GRP-ALB-Pilote<br/>Office : étiquetage automatique"]
+        M["GRP-LBL-Pilote<br/>Office : étiquetage manuel"]
     end
-    S -- "New-Label, New-LabelPolicy,<br/>New-DlpSensitiveInformationTypeRulePackage,<br/>New-AutoSensitivityLabelPolicy/Rule" --> SCC
-    P -- "conditions des étiquettes" --> SCC
-    SCC -- "étiquettes et conditions" --> O
-    O -- "recommandée / appliquée" --> O
-    SCC -- "stratégies (simulation → application)" --> EXO
-    SCC -- "stratégies (simulation → application)" --> SPO
-    O --> AUD
+    S --> SCC
+    P -- "conditions sur -Auto, -Restreint" --> SCC
+    SCC -- "POL-LBL-PiloteAuto" --> A
+    SCC -- "POL-LBL-Pilote" --> M
+    SCC -- "stratégies (simulation → application),<br/>portée GRP-ALB-Pilote" --> EXO
+    SCC -- "idem + site du lab" --> SPO
+    A --> AUD
+    M --> AUD
     EXO --> AUD
     SPO --> AUD
 ```
 
-1. Les scripts créent (ou retrouvent) le groupe pilote, les étiquettes et leur stratégie de publication, puis importent le type personnalisé et créent les stratégies d'étiquetage automatique **en simulation**.
-2. L'administrateur ajoute dans le portail les conditions Office des deux sous-étiquettes « Marquage uniquement ».
-3. Les comptes pilotes voient les recommandations et les étiquetages automatiques dans Office ; leurs courriels et fichiers apparaissent dans les résultats de simulation.
-4. Après lecture de la simulation, `Set-AutoLabelMode.ps1 -Mode Enable` passe les stratégies en application : le service étiquette réellement.
+1. Les scripts créent (ou retrouvent) les étiquettes communes, créent `GRP-ALB-Pilote`, les trois sous-étiquettes du segment et `POL-LBL-PiloteAuto`, puis importent les types des projets et créent les stratégies d'étiquetage automatique **en simulation**.
+2. L'administrateur ajoute dans le portail les conditions Office des trois sous-étiquettes.
+3. Les comptes du segment automatique voient leurs documents étiquetés dans Office ; leurs courriels et fichiers apparaissent dans la simulation. Les comptes du lab manuel ne voient rien de tout cela.
+4. Après lecture de la simulation, `Set-AutoLabelMode.ps1 -Mode Enable` passe les stratégies en application.
 
 ## Choix de conception
 
 | Choix | Raison |
 | --- | --- |
-| Taxonomie, groupe pilote et stratégie de publication repris du lab manuel | les deux labs se déploient l'un sur l'autre sans conflit ; les objets existants ne sont pas modifiés |
-| Simulation par défaut, et stratégies toujours créées en mode simulation | rien n'est écrit sans `-Apply`, et rien n'est étiqueté par le service sans un second geste explicite |
-| Application refusée sans simulation préalable | la simulation est la seule façon de mesurer les faux positifs avant d'étiqueter |
-| Exchange et OneDrive restreints au groupe pilote, SharePoint à un site nommé | un lab ne doit pas étiqueter les contenus des autres utilisateurs |
+| Segment et stratégie de publication propres au lab | faire tourner les deux labs en parallèle et comparer |
+| Conditions Office sur des sous-étiquettes du segment | les conditions vivent sur l'étiquette : sur une étiquette commune, elles toucheraient le lab manuel |
+| Un type sensible par projet, confiance élevée exigée | « Delta » est un mot courant : le nom de code seul ne suffit pas |
+| Une stratégie par niveau | une stratégie n'applique qu'une étiquette ; la plus sensible l'emporte |
+| C3 > Restreint chiffré par modèle | le plus haut niveau doit aussi s'appliquer à OneDrive et SharePoint, qui refusent le chiffrement défini par l'utilisateur |
+| Simulation par défaut, stratégies créées en simulation, application refusée sans simulation | rien n'est étiqueté sans deux gestes explicites |
 | Étiquette de repli par stratégie | le profil `marquage-seul` et un tenant sans Azure RMS gardent les mêmes stratégies |
 | Étiquette par défaut C1 conservée | contourne le conflit documenté entre étiquetage obligatoire et étiquetage automatique dans Office |
-| Préfixes `POL-ALB-`, `RGL-ALB-`, `LAB - ` | distinguer les objets du lab ; le retrait ne touche qu'eux |
-| Documents d'essai à numéros fictifs mais valides (Luhn, modulo 97) | déclencher réellement les types intégrés sans aucune donnée réelle |
-| Conditions Office décrites dans `config/client`, contrôlées par l'inventaire | leur format PowerShell n'est pas documenté : le dépôt ne l'écrit pas à l'aveugle |
+| Contrôle de l'ordre des étiquettes | des sous-étiquettes ajoutées après le lab manuel doivent rester sous leur parent |
+| Retrait qui conserve les étiquettes publiées par le lab manuel | retirer un lab ne casse pas l'autre |
 
 ---
 [Sommaire](README.md) · [Prérequis →](02-prerequis.md)

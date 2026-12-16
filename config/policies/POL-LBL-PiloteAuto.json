@@ -1,8 +1,8 @@
 {
-  "Name": "POL-LBL-Pilote",
-  "Comment": "Lab labellisation manuelle — publie les étiquettes du profil au seul groupe pilote ; C1 par défaut sur les documents.",
+  "Name": "POL-LBL-PiloteAuto",
+  "Comment": "Lab labellisation automatique — publie les étiquettes du profil au seul groupe GRP-ALB-Pilote (segment étiqueté automatiquement), distinct du groupe du lab manuel ; C1 par défaut sur les documents.",
   "ExchangeLocation": [
-    "{{group:GRP-LBL-Pilote}}"
+    "{{group:GRP-ALB-Pilote}}"
   ],
   "Settings": {
     "mandatory": "true",

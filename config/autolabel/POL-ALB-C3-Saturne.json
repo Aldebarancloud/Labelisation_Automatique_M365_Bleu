@@ -1,0 +1,76 @@
+{
+  "Name": "POL-ALB-C3-Saturne",
+  "Comment": "Lab labellisation automatique — projet Saturne, ou fichier de masse (10 numéros de sécurité sociale ou plus) : C3 - Très confidentiel. Courriels des membres de GRP-ALB-Pilote, leurs OneDrive, site SharePoint du lab.",
+  "ApplySensitivityLabel": "LBL-C3-Auto",
+  "Mode": "TestWithoutNotifications",
+  "ExchangeLocation": [
+    "All"
+  ],
+  "ExchangeSenderMemberOf": [
+    "{{group:GRP-ALB-Pilote}}"
+  ],
+  "OneDriveLocation": [
+    "All"
+  ],
+  "OneDriveSharedByMemberOf": [
+    "{{group:GRP-ALB-Pilote}}"
+  ],
+  "SharePointLocation": [
+    "{{sharePointSite}}"
+  ],
+  "Rules": [
+    {
+      "Name": "RGL-ALB-C3-Saturne-EXO",
+      "Workload": "Exchange",
+      "Comment": "Corps du message ou pièce jointe",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Saturne",
+          "minCount": "1",
+          "minConfidence": "85"
+        },
+        {
+          "Name": "France Social Security Number (INSEE)",
+          "minCount": "10"
+        }
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C3-Saturne-EXO-Objet",
+      "Workload": "Exchange",
+      "SubjectMatchesPatterns": [
+        "(?i)projet\\s+(saturne)\\b"
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C3-Saturne-ODB",
+      "Workload": "OneDriveForBusiness",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Saturne",
+          "minCount": "1",
+          "minConfidence": "85"
+        },
+        {
+          "Name": "France Social Security Number (INSEE)",
+          "minCount": "10"
+        }
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C3-Saturne-SPO",
+      "Workload": "SharePoint",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Saturne",
+          "minCount": "1",
+          "minConfidence": "85"
+        },
+        {
+          "Name": "France Social Security Number (INSEE)",
+          "minCount": "10"
+        }
+      ]
+    }
+  ]
+}

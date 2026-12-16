@@ -1,0 +1,65 @@
+{
+  "Name": "POL-ALB-C3-Pegase",
+  "Comment": "Lab labellisation automatique — projet Pégase : plus haut niveau, C3 - Très confidentiel > Restreint (chiffré). Courriels des membres de GRP-ALB-Pilote, leurs OneDrive, site SharePoint du lab.",
+  "ApplySensitivityLabel": "LBL-C3-Restreint",
+  "FallbackLabel": "LBL-C3-Auto",
+  "Mode": "TestWithoutNotifications",
+  "ExchangeLocation": [
+    "All"
+  ],
+  "ExchangeSenderMemberOf": [
+    "{{group:GRP-ALB-Pilote}}"
+  ],
+  "OneDriveLocation": [
+    "All"
+  ],
+  "OneDriveSharedByMemberOf": [
+    "{{group:GRP-ALB-Pilote}}"
+  ],
+  "SharePointLocation": [
+    "{{sharePointSite}}"
+  ],
+  "Rules": [
+    {
+      "Name": "RGL-ALB-C3-Pegase-EXO",
+      "Workload": "Exchange",
+      "Comment": "Corps du message ou pièce jointe",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Pégase",
+          "minCount": "1",
+          "minConfidence": "85"
+        }
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C3-Pegase-EXO-Objet",
+      "Workload": "Exchange",
+      "SubjectMatchesPatterns": [
+        "(?i)projet\\s+(p[ée]gase)\\b"
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C3-Pegase-ODB",
+      "Workload": "OneDriveForBusiness",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Pégase",
+          "minCount": "1",
+          "minConfidence": "85"
+        }
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C3-Pegase-SPO",
+      "Workload": "SharePoint",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Pégase",
+          "minCount": "1",
+          "minConfidence": "85"
+        }
+      ]
+    }
+  ]
+}

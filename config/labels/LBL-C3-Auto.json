@@ -1,0 +1,29 @@
+{
+  "Name": "LBL-C3-Auto",
+  "DisplayName": "Détection automatique",
+  "ParentId": "LBL-C3",
+  "Tooltip": "Très confidentiel, posée d'après le contenu (projet Saturne, fichier de masse de données personnelles). En-tête et filigrane, sans chiffrement.",
+  "Comment": "Lab labellisation automatique — sous-étiquette du segment automatique, porteuse des conditions Office ; repli de LBL-C3-Restreint. Publiée au seul GRP-ALB-Pilote (segment automatique) par POL-LBL-PiloteAuto.",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#C62828"
+  },
+  "ApplyContentMarkingHeaderEnabled": true,
+  "ApplyContentMarkingHeaderText": "C3 - TRÈS CONFIDENTIEL",
+  "ApplyContentMarkingHeaderAlignment": "Center",
+  "ApplyContentMarkingHeaderFontSize": 10,
+  "ApplyContentMarkingHeaderFontColor": "#C62828",
+  "ApplyContentMarkingFooterEnabled": true,
+  "ApplyContentMarkingFooterText": "C3 - TRÈS CONFIDENTIEL — étiquette posée automatiquement d'après le contenu",
+  "ApplyContentMarkingFooterAlignment": "Left",
+  "ApplyContentMarkingFooterFontSize": 8,
+  "ApplyContentMarkingFooterFontColor": "#C62828",
+  "ApplyWaterMarkingEnabled": true,
+  "ApplyWaterMarkingText": "C3 - TRÈS CONFIDENTIEL",
+  "ApplyWaterMarkingLayout": "Diagonal",
+  "ApplyWaterMarkingFontSize": 48,
+  "ApplyWaterMarkingFontColor": "#C62828"
+}

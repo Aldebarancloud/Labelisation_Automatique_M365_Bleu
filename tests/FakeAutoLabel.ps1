@@ -157,8 +157,8 @@ function ConvertFrom-FakeRulePack {
     if ($Bytes.Length -lt 2 -or $Bytes[0] -ne 0xFF -or $Bytes[1] -ne 0xFE) { throw 'The rule package file must be saved as Unicode (UTF-16 LE with BOM)' }
     $text = [Text.Encoding]::Unicode.GetString($Bytes, 2, $Bytes.Length - 2)
     [xml]$x = $text
-    foreach ($e in @($x.RulePackage.Rules.Entity)) { if (-not $e.recommendedConfidence) { throw 'Entity without recommendedConfidence' } }
-    foreach ($r in @($x.RulePackage.Rules.Regex)) {
+    foreach ($e in @($x.RulePackage.Rules.Entity | Where-Object { $_ })) { if (-not $e.recommendedConfidence) { throw 'Entity without recommendedConfidence' } }
+    foreach ($r in @($x.RulePackage.Rules.Regex | Where-Object { $_ })) {
         $groups = [regex]::Matches($r.'#text', '\((?!\?)').Count
         if ($groups -ne 1) { throw "Regex $($r.id) must contain exactly one capturing group" }
     }

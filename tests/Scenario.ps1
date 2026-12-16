@@ -6,7 +6,7 @@
 $script:Root = Split-Path $PSScriptRoot -Parent
 $script:Domain = 'contoso.fr'
 $script:Site = 'https://contoso.sharepoint.fr/sites/LabEtiquetage'
-$script:Group = 'grp-lbl-pilote@contoso.fr'
+$script:Group = 'grp-alb-pilote@contoso.fr'
 
 function Get-ScenarioProfiles { @(Get-ChildItem (Join-Path $script:Root 'config/profiles') -Filter *.json | Sort-Object Name) }
 
@@ -42,9 +42,32 @@ function Invoke-ScenarioApply {
     [pscustomobject]@{ Tenant = $Tenant; Labels = $labels; Auto = $auto; Results = @($labels) + @($auto) }
 }
 
+function Invoke-ScenarioManualLab {
+    <# Reproduit le lab manuel (9 étiquettes communes, POL-LBL-Pilote, GRP-LBL-Pilote) dans un dossier temporaire. #>
+    param([hashtable]$Tenant)
+    $dir = Join-Path ([IO.Path]::GetTempPath()) ("manuel-" + [guid]::NewGuid().Guid)
+    $cfg = Join-Path $dir 'config'
+    $null = New-Item -ItemType Directory -Path (Join-Path $cfg 'profiles'), (Join-Path $cfg 'policies') -Force
+    Copy-Item (Join-Path $script:Root 'config/labels') (Join-Path $cfg 'labels') -Recurse
+    $labels = 'LBL-C0', 'LBL-C1', 'LBL-C2', 'LBL-C2-Marquage', 'LBL-C2-Collaborateurs', 'LBL-C2-Specifique', 'LBL-C3', 'LBL-C3-Marquage', 'LBL-C3-Specifique'
+    @{ Name = 'POL-LBL-Pilote'; ExchangeLocation = @('{{group:GRP-LBL-Pilote}}'); Settings = @{ mandatory = 'true'; defaultlabelid = '{{label:LBL-C1}}' } } |
+        ConvertTo-Json -Depth 5 | Set-Content (Join-Path $cfg 'policies/POL-LBL-Pilote.json') -Encoding utf8
+    @{ name = 'manuel'; pilotGroup = @{ displayName = 'GRP-LBL-Pilote'; alias = 'grp-lbl-pilote'; create = $true; description = 'lab manuel' }
+        labels = @($labels | ForEach-Object { "labels/$_.json" }); policy = 'policies/POL-LBL-Pilote.json' } |
+        ConvertTo-Json -Depth 5 | Set-Content (Join-Path $cfg 'profiles/manuel.json') -Encoding utf8
+    $global:FakeTenant = $Tenant
+    $r = @(Invoke-LblDeployment -ProfilePath (Join-Path $cfg 'profiles/manuel.json') -OrganizationDomain $script:Domain -Confirm:$false)
+    Remove-Item $dir -Recurse -Force
+    $r
+}
+
+function Get-AlbLabelIndexForTest {
+    $idx = @{}; foreach ($l in @(Get-Label)) { $idx[$l.Name] = $l }; $idx
+}
+
 function New-ScenarioPolicy {
     <# Copie modifiable d'une stratégie du dépôt. #>
-    param([string]$Name = 'POL-ALB-C2-DonneesPerso')
+    param([string]$Name = 'POL-ALB-C2-Delta')
     Read-LblJson (Join-Path $script:Root "config/autolabel/$Name.json")
 }
 
@@ -52,7 +75,7 @@ function New-ScenarioAlbContext {
     param([hashtable]$Tenant)
     $P = Get-AlbProfile (Join-Path $script:Root 'config/profiles/complet.json')
     $ctx = @{
-        Groups = @{ 'GRP-LBL-Pilote' = $script:Group }; SharePointSites = @($script:Site)
+        Groups = @{ 'GRP-ALB-Pilote' = $script:Group }; SharePointSites = @($script:Site)
         AvailableLabels = [System.Collections.Generic.HashSet[string]]::new([string[]]@($P.Labels.Name))
         LabelDefinitions = @{}; TenantLabels = @{}; Sits = $null
     }
@@ -89,11 +112,11 @@ function Get-ScenarioChecks {
             })
     }
     & $add 'la stratégie de publication garde une étiquette par défaut (C1) : contournement documenté du conflit étiquetage obligatoire / étiquetage automatique' {
-        $p = Read-LblJson (Join-Path $script:Root 'config/policies/POL-LBL-Pilote.json')
+        $p = Read-LblJson (Join-Path $script:Root 'config/policies/POL-LBL-PiloteAuto.json')
         $p.Settings.mandatory -eq 'true' -and $p.Settings.defaultlabelid -eq '{{label:LBL-C1}}'
     }
     & $add 'chaque stratégie automatique porte le nom de son fichier, est en simulation et passe les garde-fous (site et groupe fournis)' {
-        $ctx = @{ Groups = @{ 'GRP-LBL-Pilote' = $script:Group }; SharePointSites = @($script:Site) }
+        $ctx = @{ Groups = @{ 'GRP-ALB-Pilote' = $script:Group }; SharePointSites = @($script:Site) }
         -not (Get-ChildItem (Join-Path $script:Root 'config/autolabel') -Filter *.json | Where-Object {
                 $d = Read-LblJson $_.FullName
                 $r = (Resolve-AlbPolicy $d $ctx).Definition
@@ -109,24 +132,49 @@ function Get-ScenarioChecks {
                 ($t | Where-Object { -not $labels.ContainsKey($_) -or $parents -contains $_ }) -or ($d.FallbackLabel -and $labels[$d.FallbackLabel].EncryptionEnabled)
             })
     }
-    & $add 'conditions Office : étiquettes présentes dans chaque profil, jamais parentes, mode Recommend ou Automatic' {
+    & $add 'conditions Office : sur les seules sous-étiquettes du segment automatique (-Auto, -Restreint), jamais parentes ; hors profil seulement si chiffrées' {
+        $all = @{}; foreach ($f in Get-ChildItem (Join-Path $script:Root 'config/labels') -Filter *.json) { $l = Read-LblJson $f.FullName; $all[$l.Name] = $l }
         -not (Get-ScenarioProfiles | ForEach-Object {
                 $c = Get-ScenarioContext $_.FullName
                 $names = @($c.Labels.Name); $parents = @($c.Labels | Where-Object { $_.ParentId } | ForEach-Object { $_.ParentId })
-                $c.Client.conditions | Where-Object { $names -notcontains $_.label -or $parents -contains $_.label -or $_.mode -notin 'Recommend', 'Automatic' -or -not $_.sensitiveTypes }
+                $c.Client.conditions | Where-Object {
+                    ($names -notcontains $_.label -and -not $all[$_.label].EncryptionEnabled) -or $parents -contains $_.label -or
+                    $_.label -notmatch '-(Auto|Restreint)$' -or $_.mode -notin 'Recommend', 'Automatic' -or -not $_.sensitiveTypes }
             })
     }
-    & $add 'type sensible personnalisé : paquet LAB-ALB*, types « LAB - … », version, recommendedConfidence, une seule capture par regex' {
+    & $add 'niveaux des projets : Pégase au plus haut (C3 Restreint), Saturne en C3, Delta en C2, Doliprane en C1' {
+        $want = @{ 'LAB - Projet Pégase' = 'LBL-C3-Restreint'; 'LAB - Projet Saturne' = 'LBL-C3-Auto'; 'LAB - Projet Delta' = 'LBL-C2-Collaborateurs'; 'LAB - Projet Doliprane' = 'LBL-C1' }
+        $ok = $true
+        foreach ($f in Get-ChildItem (Join-Path $script:Root 'config/autolabel') -Filter *.json) {
+            $d = Read-LblJson $f.FullName
+            foreach ($s in @($d.Rules | ForEach-Object { $_.ContentContainsSensitiveInformation } | Where-Object { $_ -and $_.Name -like 'LAB - Projet *' })) {
+                if ($want[$s.Name] -ne $d.ApplySensitivityLabel -or $s.minConfidence -ne '85') { $ok = $false }
+            }
+        }
+        $profileOrder = @((Read-LblJson (Join-Path $script:Root 'config/profiles/complet.json')).labels | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) })
+        $ok -and $profileOrder[-1] -eq 'LBL-C3-Restreint'
+    }
+    & $add 'segment distinct : groupe GRP-ALB-Pilote et stratégie POL-LBL-PiloteAuto, différents de ceux du lab manuel' {
+        -not (Get-ScenarioProfiles | Where-Object {
+                $p = Read-LblJson $_.FullName
+                $pol = Read-LblJson (Join-Path $script:Root "config/$($p.policy)")
+                $p.pilotGroup.displayName -ne 'GRP-ALB-Pilote' -or $p.comparisonGroup -ne 'GRP-LBL-Pilote' -or $pol.Name -eq 'POL-LBL-Pilote' -or
+                (@($pol.ExchangeLocation) -join ',') -ne '{{group:GRP-ALB-Pilote}}' -or
+                (Get-ChildItem (Join-Path $script:Root 'config/autolabel') -Filter *.json | Select-String -SimpleMatch 'GRP-LBL-Pilote')
+            })
+    }
+    & $add 'types sensibles personnalisés : paquet LAB-ALB*, un type « LAB - Projet … » par nom de code (Pégase, Saturne, Delta, Doliprane), version, recommendedConfidence' {
         $ok = $true
         foreach ($f in Get-ChildItem (Join-Path $script:Root 'config/sit') -Filter *.xml) {
             $pk = Read-AlbRulePackage $f.FullName
             $null = ConvertFrom-FakeRulePack (ConvertTo-AlbRulePackageBytes $pk.Text)
             if (-not $pk.Name.StartsWith('LAB-ALB') -or -not $pk.Entities -or ($pk.Entities | Where-Object { -not $_.StartsWith('LAB - ') }) -or -not $pk.Version) { $ok = $false }
+            if ((@($pk.Entities | Sort-Object) -join ',') -ne 'LAB - Projet Delta,LAB - Projet Doliprane,LAB - Projet Pégase,LAB - Projet Saturne') { $ok = $false }
         }
         $ok
     }
     & $add 'le paquet de règles est envoyé en Unicode (UTF-16 LE avec BOM) et déclare utf-16' {
-        $pk = Read-AlbRulePackage (Join-Path $script:Root 'config/sit/SIT-LAB-CodeProjet.xml')
+        $pk = Read-AlbRulePackage (Join-Path $script:Root 'config/sit/SIT-LAB-Projets.xml')
         $b = ConvertTo-AlbRulePackageBytes $pk.Text
         $b[0] -eq 0xFF -and $b[1] -eq 0xFE -and $pk.Text -match 'encoding="utf-16"'
     }
@@ -148,12 +196,14 @@ function Get-ScenarioChecks {
     }
     & $add 'documents d''essai : chaque document déclenche exactement les types attendus (faux client)' {
         $expect = @{
-            'Note-de-service.docx'           = ''
+            'Note-de-service.docx'           = 'LAB - Projet Delta (confiance moyenne)=2'
             'Fiche-client.docx'              = 'Credit Card Number=1;International Banking Account Number (IBAN)=1'
             'Dossier-salarie.docx'           = 'France Passport Number=1;France Social Security Number (INSEE)=1'
-            'Compte-rendu-projet-ORION.docx' = 'LAB - Code projet sensible=1'
+            'Note-projet-Doliprane.docx'     = 'LAB - Projet Doliprane=2'
+            'Compte-rendu-projet-Delta.docx' = 'LAB - Projet Delta=2'
+            'Comite-projet-Saturne.pptx'     = 'LAB - Projet Saturne=1'
             'Export-RH.xlsx'                 = 'France Social Security Number (INSEE)=12'
-            'Comite-strategique-ORION.pptx'  = 'LAB - Code projet sensible=1'
+            'Strategie-projet-Pegase.docx'   = 'LAB - Projet Pégase=2'
         }
         $bad = foreach ($k in $expect.Keys) {
             $c = Get-FakeSensitiveTypes (Get-FakeDocumentText (Join-Path $script:Root "tests/documents/$k"))
@@ -174,9 +224,9 @@ function Get-ScenarioChecks {
                 @($s.Auto | Where-Object { $_.Type -eq 'Stratégie auto' -and $_.Action -eq 'À créer' }).Count -eq (Get-ScenarioContext $ProfilePath).Policies.Count -and
                 @($s.Auto | Where-Object { $_.Type -eq 'Type sensible' -and $_.Action -eq 'À créer' }).Count -eq 1
             })
-        & $add "[$n] application : aucun échec ; type personnalisé importé ; stratégies en simulation (TestWithoutNotifications)" (& $bind {
+        & $add "[$n] application : aucun échec ; types personnalisés importés ; stratégies en simulation (TestWithoutNotifications)" (& $bind {
                 $s = Invoke-ScenarioApply $ProfilePath; $c = Get-ScenarioContext $ProfilePath
-                -not ($s.Results | Where-Object Action -eq 'Échec') -and $s.Tenant.Sits.Contains('LAB - Code projet sensible') -and
+                -not ($s.Results | Where-Object Action -eq 'Échec') -and $s.Tenant.Sits.Contains('LAB - Projet Pégase') -and $s.Tenant.Sits.Contains('LAB - Projet Doliprane') -and
                 $s.Tenant.AutoPolicies.Count -eq $c.Policies.Count -and -not ($s.Tenant.AutoPolicies.Values | Where-Object Mode -ne 'TestWithoutNotifications')
             })
         & $add "[$n] application : toutes les règles créées et rattachées à leur stratégie" (& $bind {
@@ -187,7 +237,7 @@ function Get-ScenarioChecks {
             })
         & $add "[$n] application : portée limitée au groupe pilote (Exchange, OneDrive) et au site du lab (SharePoint)" (& $bind {
                 $s = Invoke-ScenarioApply $ProfilePath
-                $grp = $s.Tenant.Groups['GRP-LBL-Pilote'].PrimarySmtpAddress
+                $grp = $s.Tenant.Groups['GRP-ALB-Pilote'].PrimarySmtpAddress
                 -not ($s.Tenant.AutoPolicies.Values | Where-Object {
                         ($_.ExchangeLocation -and (@($_.ExchangeSenderMemberOf) -join ',') -ne $grp) -or
                         ($_.OneDriveLocation -and (@($_.OneDriveSharedByMemberOf) -join ',') -ne $grp) -or
@@ -241,7 +291,7 @@ function Get-ScenarioChecks {
                 $s = Invoke-ScenarioApply $ProfilePath; $labels = $s.Tenant.Labels.Count
                 $r = Remove-AlbDeployment -ProfilePath $ProfilePath -Confirm:$false
                 -not ($r | Where-Object Action -eq 'Échec') -and $s.Tenant.AutoPolicies.Count -eq 0 -and $s.Tenant.AutoRules.Count -eq 0 -and
-                -not $s.Tenant.Sits.Contains('LAB - Code projet sensible') -and $s.Tenant.Labels.Count -eq $labels
+                -not $s.Tenant.Sits.Contains('LAB - Projet Pégase') -and $s.Tenant.Labels.Count -eq $labels
             })
         & $add "[$n] retrait complet : puis stratégie de publication et étiquettes" (& $bind {
                 $s = Invoke-ScenarioApply $ProfilePath
@@ -253,17 +303,18 @@ function Get-ScenarioChecks {
                 [bool](Remove-LblDeployment -ProfilePath $ProfilePath -Confirm:$false | Where-Object Action -eq 'Échec')
             })
         & $add "[$n] contrôle du tenant : aucun échec sur un tenant sain" (& $bind {
-                $t = New-ScenarioTenant -Groups 'GRP-LBL-Pilote'
-                $t.Members['grp-lbl-pilote@contoso.fr'] = @([pscustomobject]@{ Name = 'test1' })
+                $t = New-ScenarioTenant -Groups 'GRP-ALB-Pilote', 'GRP-LBL-Pilote'
+                $t.Members['grp-alb-pilote@contoso.fr'] = @([pscustomobject]@{ Name = 'a'; PrimarySmtpAddress = 'a@contoso.fr' })
+                $t.Members['grp-lbl-pilote@contoso.fr'] = @([pscustomobject]@{ Name = 'c'; PrimarySmtpAddress = 'c@contoso.fr' })
                 $r = @(Test-LblTenant -ProfilePath $ProfilePath -OrganizationDomain 'contoso.fr') + @(Test-AlbTenant -ProfilePath $ProfilePath -SharePointSiteUrl $script:Site)
-                -not ($r | Where-Object Action -eq 'Échec') -and ($r | Where-Object { $_.Type -eq 'Conditions Office' })
+                -not ($r | Where-Object Action -eq 'Échec') -and ($r | Where-Object { $_.Type -eq 'Conditions Office' }) -and ($r | Where-Object { $_.Type -eq 'Segment' -and $_.Action -eq 'OK' })
             })
         & $add "[$n] batterie : conditions Office conformes → tous les tests OK" (& $bind {
                 $map = Install-FakeClient $ProfilePath
                 $w = Join-Path ([IO.Path]::GetTempPath()) ("bat-" + [guid]::NewGuid().Guid)
                 $r = @(Invoke-AlbTestBattery -LabelMap $map -DocumentsPath (Join-Path $script:Root 'tests/documents') -WorkPath $w)
                 Remove-Item $w -Recurse -Force
-                $r.Count -eq 11 -and -not ($r | Where-Object Statut -eq 'KO') -and @($r | Where-Object Statut -eq 'Ignoré').Count -eq 1
+                $r.Count -eq 13 -and -not ($r | Where-Object Statut -eq 'KO') -and @($r | Where-Object Statut -eq 'Ignoré').Count -eq 1
             })
     }
 
@@ -287,7 +338,7 @@ function Get-ScenarioChecks {
         [bool](Test-AlbPolicyDefinition (Resolve-AlbPolicy $d (New-ScenarioAlbContext)).Definition | Where-Object { $_ -match 'SharePoint' })
     }
     & $add 'garde-fou : condition réservée à Exchange sur une règle OneDrive refusée' {
-        $d = New-ScenarioPolicy; $d.Rules[1].SubjectMatchesPatterns = @('x')
+        $d = New-ScenarioPolicy; $d.Rules[2].SubjectMatchesPatterns = @('x')
         [bool](Test-AlbPolicyDefinition (Resolve-AlbPolicy $d (New-ScenarioAlbContext)).Definition | Where-Object { $_ -match 'réservées à Exchange' })
     }
     & $add 'garde-fou : préfixes POL-ALB- et RGL-ALB- imposés' {
@@ -301,7 +352,7 @@ function Get-ScenarioChecks {
         (Select-AlbLabel (Resolve-AlbPolicy $d $ctx).Definition $ctx).Error -match 'parente'
     }
     & $add 'garde-fou : chiffrement défini par l''utilisateur interdit pour OneDrive et SharePoint' {
-        $d = New-ScenarioPolicy 'POL-ALB-C3-Fichiers'; $d.ApplySensitivityLabel = 'LBL-C3-Specifique'
+        $d = New-ScenarioPolicy 'POL-ALB-C3-Saturne'; $d.ApplySensitivityLabel = 'LBL-C3-Specifique'
         $ctx = New-ScenarioAlbContext
         (Select-AlbLabel (Resolve-AlbPolicy $d $ctx).Definition $ctx).Error -match 'OneDrive et SharePoint'
     }
@@ -314,8 +365,8 @@ function Get-ScenarioChecks {
     & $add 'complet avec Azure RMS inactif : stratégies sur les étiquettes de repli, sans échec' (& $bindFull {
             $s = Invoke-ScenarioApply $full -Tenant (New-ScenarioTenant -Rms $false)
             -not ($s.Results | Where-Object Action -eq 'Échec') -and
-            $s.Tenant.AutoPolicies['POL-ALB-C2-DonneesPerso'].ApplySensitivityLabel -eq 'LBL-C2-Marquage' -and
-            $s.Tenant.AutoPolicies['POL-ALB-C3-Messagerie'].ApplySensitivityLabel -eq 'LBL-C3-Marquage' -and
+            $s.Tenant.AutoPolicies['POL-ALB-C2-Delta'].ApplySensitivityLabel -eq 'LBL-C2-Auto' -and
+            $s.Tenant.AutoPolicies['POL-ALB-C3-Pegase'].ApplySensitivityLabel -eq 'LBL-C3-Auto' -and
             ($s.Auto | Where-Object { $_.Detail -match 'repli' })
         })
     & $add 'licence absente (cmdlets d''étiquetage automatique indisponibles) : arrêt contrôlé, échec signalé au contrôle' (& $bindFull {
@@ -332,7 +383,7 @@ function Get-ScenarioChecks {
     & $add 'Exchange non connecté : adresse du groupe exigée (-PilotGroupAddress), puis déploiement sans échec' (& $bindFull {
             $s1 = Invoke-ScenarioApply $full -Tenant (New-ScenarioTenant -Exchange $false)
             $s2 = Invoke-ScenarioApply $full -Tenant (New-ScenarioTenant -Exchange $false) -PilotGroupAddress $script:Group
-            ($s1.Auto | Where-Object { $_.Name -eq 'GRP-LBL-Pilote' -and $_.Action -eq 'Échec' }) -and -not ($s2.Results | Where-Object Action -eq 'Échec') -and $s2.Tenant.AutoPolicies.Count -eq 3
+            ($s1.Auto | Where-Object { $_.Name -eq 'GRP-ALB-Pilote' -and $_.Action -eq 'Échec' }) -and -not ($s2.Results | Where-Object Action -eq 'Échec') -and $s2.Tenant.AutoPolicies.Count -eq 4
         })
     & $add 'type personnalisé : mise à jour refusée par le service si la version n''est pas incrémentée' (& $bindFull {
             $s = Invoke-ScenarioApply $full
@@ -340,29 +391,83 @@ function Get-ScenarioChecks {
             [bool]($r | Where-Object { $_.Type -eq 'Type sensible' -and $_.Action -eq 'Échec' -and $_.Detail -match 'version' })
         })
 
+    # --- Les deux labs en parallèle ---
+    & $add 'parallèle : lab manuel puis lab automatique — groupes et stratégies distincts, sous-étiquettes du segment publiées au seul GRP-ALB-Pilote' (& $bindFull {
+            $t = New-ScenarioTenant
+            $null = Invoke-ScenarioManualLab $t
+            $manualBefore = @($t.Policies['POL-LBL-Pilote'].Labels) -join ','
+            $s = Invoke-ScenarioApply $full -Tenant $t
+            $auto = $t.Policies['POL-LBL-PiloteAuto']
+            -not ($s.Results | Where-Object Action -eq 'Échec') -and $t.Groups.Contains('GRP-ALB-Pilote') -and $t.Groups.Contains('GRP-LBL-Pilote') -and
+            (@($t.Policies['POL-LBL-Pilote'].Labels) -join ',') -eq $manualBefore -and
+            (@($t.Policies['POL-LBL-Pilote'].ExchangeLocation) -join ',') -eq 'grp-lbl-pilote@contoso.fr' -and
+            (@($auto.ExchangeLocation) -join ',') -eq 'grp-alb-pilote@contoso.fr' -and
+            -not (@($t.Policies['POL-LBL-Pilote'].Labels) | Where-Object { $_ -match '-(Auto|Restreint)$' }) -and
+            @($auto.Labels | Where-Object { $_ -match '-(Auto|Restreint)$' }).Count -eq 3 -and
+            ($s.Labels | Where-Object { $_.Name -eq 'LBL-C2' -and $_.Action -eq 'Existant' })
+        })
+    & $add 'parallèle : sous-étiquettes ajoutées après le lab manuel → ordre des étiquettes contrôlé et signalé' (& $bindFull {
+            $t = New-ScenarioTenant
+            $null = Invoke-ScenarioManualLab $t
+            $null = Invoke-ScenarioApply $full -Tenant $t
+            $bad = Test-AlbLabelOrder (Get-AlbProfile $full) (Get-AlbLabelIndexForTest)
+            $t2 = New-ScenarioTenant
+            $null = Invoke-ScenarioApply $full -Tenant $t2
+            $good = Test-AlbLabelOrder (Get-AlbProfile $full) (Get-AlbLabelIndexForTest)
+            $bad.Action -eq 'Échec' -and $bad.Detail -match 'LBL-C2-Auto' -and $good.Action -eq 'OK'
+        })
+    & $add 'parallèle : un compte dans les deux groupes est signalé en échec' (& $bindFull {
+            $t = New-ScenarioTenant -Groups 'GRP-ALB-Pilote', 'GRP-LBL-Pilote'
+            $x = [pscustomobject]@{ Name = 'x'; PrimarySmtpAddress = 'x@contoso.fr' }
+            $t.Members['grp-alb-pilote@contoso.fr'] = @($x); $t.Members['grp-lbl-pilote@contoso.fr'] = @($x)
+            $r = Test-AlbSegment (Get-AlbProfile $full).Profile
+            $r.Action -eq 'Échec' -and $r.Detail -match 'x@contoso.fr'
+        })
+    & $add 'parallèle : retrait du lab automatique avec -IncludeLabels → étiquettes du lab manuel conservées, lab manuel intact' (& $bindFull {
+            $t = New-ScenarioTenant
+            $null = Invoke-ScenarioManualLab $t
+            $null = Invoke-ScenarioApply $full -Tenant $t
+            $null = Remove-AlbDeployment -ProfilePath $full -Confirm:$false
+            $keep = @(Get-AlbSharedLabel -ProfilePath $full)
+            $r = @(Remove-LblDeployment -ProfilePath $full -Keep $keep -Confirm:$false)
+            -not ($r | Where-Object Action -eq 'Échec') -and $t.Policies.Contains('POL-LBL-Pilote') -and -not $t.Policies.Contains('POL-LBL-PiloteAuto') -and
+            $keep.Count -eq 9 -and -not ($t.Labels.Keys | Where-Object { $_ -match '-(Auto|Restreint)$' }) -and $t.Labels.Contains('LBL-C3-Specifique')
+        })
+
     # --- Batterie : écarts détectés ---
     $docs = Join-Path $script:Root 'tests/documents'
-    & $add 'batterie : une étiquette manuelle remplacée est détectée (B11 en KO)' (& $bindFull {
+    & $add 'batterie : une étiquette manuelle remplacée est détectée (B13 en KO)' (& $bindFull {
             $map = Install-FakeClient $full -Options @{ OverrideManual = $true }
             $w = Join-Path ([IO.Path]::GetTempPath()) ("bat-" + [guid]::NewGuid().Guid)
             $r = @(Invoke-AlbTestBattery -LabelMap $map -DocumentsPath (Join-Path $script:Root 'tests/documents') -WorkPath $w)
             Remove-Item $w -Recurse -Force
-            (@($r | Where-Object Statut -eq 'KO').Id -join ',') -eq 'B11'
+            (@($r | Where-Object Statut -eq 'KO').Id -join ',') -eq 'B13'
         })
-    & $add 'batterie : type personnalisé absent détecté (documents à code projet en KO)' (& $bindFull {
+    & $add 'batterie : types personnalisés absents détectés (documents Delta, Saturne et Pégase en KO)' (& $bindFull {
             $map = Install-FakeClient $full -Options @{ IgnoreCustomSit = $true }
             $w = Join-Path ([IO.Path]::GetTempPath()) ("bat-" + [guid]::NewGuid().Guid)
             $r = @(Invoke-AlbTestBattery -LabelMap $map -DocumentsPath (Join-Path $script:Root 'tests/documents') -WorkPath $w)
             Remove-Item $w -Recurse -Force
-            (@($r | Where-Object Statut -eq 'KO').Fichier -join ',') -eq 'Compte-rendu-projet-ORION.docx,Comite-strategique-ORION.pptx'
+            (@($r | Where-Object Statut -eq 'KO').Fichier -join ',') -eq 'Compte-rendu-projet-Delta.docx,Comite-projet-Saturne.pptx,Strategie-projet-Pegase.docx'
         })
-    & $add 'batterie : recommandation appliquée par le client → acceptée (C2 posée)' (& $bindFull {
-            $map = Install-FakeClient $full -Options @{ RecommendAsAutomatic = $true }
-            $w = Join-Path ([IO.Path]::GetTempPath()) ("bat-" + [guid]::NewGuid().Guid)
-            $r = @(Invoke-AlbTestBattery -LabelMap $map -DocumentsPath (Join-Path $script:Root 'tests/documents') -WorkPath $w)
-            Remove-Item $w -Recurse -Force
-            -not ($r | Where-Object Statut -eq 'KO') -and @($r | Where-Object { $_.Observe -match '« LBL-C2 > LBL-C2-Marquage »' }).Count -eq 2
-        })
+    & $add 'batterie : profil sans chiffrement → Pégase attendu en C3 Détection automatique (repli), tout OK' {
+        $p = Join-Path $script:Root 'config/profiles/marquage-seul.json'
+        $map = Install-FakeClient $p
+        $w = Join-Path ([IO.Path]::GetTempPath()) ("bat-" + [guid]::NewGuid().Guid)
+        $r = @(Invoke-AlbTestBattery -LabelMap $map -DocumentsPath (Join-Path $script:Root 'tests/documents') -WorkPath $w)
+        Remove-Item $w -Recurse -Force
+        -not ($r | Where-Object Statut -eq 'KO') -and ($r | Where-Object { $_.Fichier -eq 'Strategie-projet-Pegase.docx' -and $_.Observe -match 'LBL-C3-Auto' })
+    }
+    & $add 'batterie : profil complet → Pégase en C3 Restreint (plus haut niveau), Doliprane sans étiquette côté Office' {
+        $p = Join-Path $script:Root 'config/profiles/complet.json'
+        $map = Install-FakeClient $p
+        $w = Join-Path ([IO.Path]::GetTempPath()) ("bat-" + [guid]::NewGuid().Guid)
+        $r = @(Invoke-AlbTestBattery -LabelMap $map -DocumentsPath (Join-Path $script:Root 'tests/documents') -WorkPath $w)
+        Remove-Item $w -Recurse -Force
+        ($r | Where-Object { $_.Fichier -eq 'Strategie-projet-Pegase.docx' -and $_.Statut -eq 'OK' -and $_.Observe -match 'LBL-C3-Restreint' }) -and
+        ($r | Where-Object { $_.Fichier -eq 'Note-projet-Doliprane.docx' -and $_.Statut -eq 'OK' -and $_.Observe -match 'aucune' }) -and
+        ($r | Where-Object { $_.Fichier -eq 'Note-de-service.docx' -and $_.Statut -eq 'OK' })
+    }
     & $add 'batterie : sans client installé, arrêt en B01' {
         foreach ($f in 'Get-FileStatus', 'Set-FileLabel') { Remove-Item "Function:\$f" -ErrorAction SilentlyContinue }
         $r = @(Invoke-AlbTestBattery -LabelMap @{} -DocumentsPath (Join-Path $script:Root 'tests/documents') -WorkPath ([IO.Path]::GetTempPath()))

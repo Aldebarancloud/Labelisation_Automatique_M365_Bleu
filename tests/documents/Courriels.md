@@ -1,47 +1,68 @@
 # Modèles de courriels (tests Exchange et Outlook)
 
-Contenu fictif. Copier-coller dans Outlook (bureau ou web). Comptes : **A** et **B** membres de `GRP-LBL-Pilote`,
-**H** hors pilote. L'étiquetage automatique d'Exchange ne concerne que les courriels **envoyés ou reçus** pendant
-que la stratégie tourne (en simulation ou en application), jamais ceux déjà présents dans les boîtes.
+Contenu fictif. Copier-coller dans Outlook (bureau ou web).
 
-## M1 — Données bancaires dans le corps (stratégie POL-ALB-C2-DonneesPerso)
+| Compte | Groupe | Rôle |
+| --- | --- | --- |
+| **A**, **B** | `GRP-ALB-Pilote` | segment étiqueté automatiquement (ce lab) |
+| **C** | `GRP-LBL-Pilote` | segment du lab manuel, pour comparer |
+| **H** | aucun | hors pilote |
 
-- De : A — À : B
-- Objet : Coordonnées de prélèvement
+L'étiquetage automatique d'Exchange ne concerne que les courriels **envoyés ou reçus** pendant que la stratégie tourne
+(en simulation ou en application), jamais ceux déjà présents dans les boîtes. Seuls les messages **envoyés par A ou B**
+sont dans le périmètre.
+
+## M1 — Données bancaires (POL-ALB-C2-Delta)
+
+- De : A — À : B — Objet : Coordonnées de prélèvement
 - Corps : Bonjour, voici l'IBAN du client pour le prélèvement : FR76 3000 4008 2300 0123 4567 819. Cordialement.
-- Étiquette : laisser Outlook proposer (recommandation C2 dans Outlook) ; si vous choisissez vous-même C1, la stratégie ne la remplace pas.
-- Attendu (service) : C2 - Confidentiel > Tous les collaborateurs (repli : Marquage uniquement).
+- Attendu : C2 - Confidentiel > Tous les collaborateurs (repli : Détection automatique).
 
-## M2 — Code projet dans l'objet (stratégie POL-ALB-C3-Messagerie, règle Objet)
+## M2 — Projet Pégase dans l'objet (POL-ALB-C3-Pegase, règle Objet)
 
-- De : A — À : B
-- Objet : Point d'étape PRJ-ORIO-2027
+- De : A — À : B — Objet : Point d'étape projet Pégase
 - Corps : Bonjour, point d'étape jeudi 10 h. Merci.
-- Attendu (service) : C3 - Très confidentiel > Destinataires spécifiques, Ne pas transférer (repli : Marquage uniquement).
+- Attendu : C3 - Très confidentiel > Restreint, chiffré : ni transfert, ni impression, ni copie (repli : Détection automatique).
 
-## M3 — Fichier de masse en pièce jointe (stratégie POL-ALB-C3-Messagerie, règle Contenu)
+## M3 — Fichier de masse en pièce jointe (POL-ALB-C3-Saturne)
 
-- De : A — À : B
-- Objet : Export RH du mois
-- Pièce jointe : Export-RH.xlsx
-- Attendu (service) : C3 (le message est étiqueté, pas la pièce jointe). La stratégie C2 correspond aussi : la plus sensible l'emporte.
+- De : A — À : B — Objet : Export RH du mois — Pièce jointe : Export-RH.xlsx
+- Attendu : C3 - Très confidentiel > Détection automatique (le message est étiqueté, pas la pièce jointe). La stratégie C2 correspond aussi : la plus sensible l'emporte.
 
-## M4 — Rien de sensible
+## M4 — Projet Saturne dans l'objet (POL-ALB-C3-Saturne, règle Objet)
 
-- De : A — À : B
-- Objet : Planning de la recette
-- Corps : Bonjour, la recette démarre lundi à 9 h.
-- Attendu : aucune étiquette automatique ; l'étiquetage obligatoire demande à A de choisir une étiquette avant l'envoi.
+- De : A — À : B — Objet : Projet Saturne : ordre du jour du comité
+- Attendu : C3 - Très confidentiel > Détection automatique.
 
-## M5 — Hors périmètre
+## M5 — Projet Delta dans le corps (POL-ALB-C2-Delta)
 
-- De : H (hors pilote) — À : A
-- Objet : Coordonnées de prélèvement
-- Corps : identique à M1.
-- Attendu : aucune étiquette (l'expéditeur n'est pas membre de GRP-LBL-Pilote).
+- De : A — À : B — Objet : Avancement
+- Corps : Le comité de pilotage du projet Delta est avancé à mardi.
+- Attendu : C2 - Confidentiel > Tous les collaborateurs (repli : Détection automatique).
 
-## M6 — Recommandation dans Outlook (côté client)
+## M6 — Projet Doliprane dans le corps (POL-ALB-C1-Doliprane)
+
+- De : A — À : B — Objet : Nouvelle signalétique
+- Corps : Le projet Doliprane démarre lundi à l'accueil.
+- Attendu : C1 - Interne, si A n'a pas déjà choisi d'étiquette (un choix manuel n'est jamais remplacé).
+
+## M7 — Rien de sensible
+
+- De : A — À : B — Objet : Planning de la recette — Corps : la recette démarre lundi à 9 h.
+- Attendu : aucune étiquette automatique ; l'étiquetage obligatoire demande à A de choisir avant l'envoi.
+
+## M8 — Hors périmètre
+
+- De : H — À : A — même contenu que M1.
+- Attendu : aucune étiquette (H n'est pas dans GRP-ALB-Pilote).
+
+## M9 — Comparaison avec le lab manuel
+
+- De : C (GRP-LBL-Pilote) — À : B — même objet que M2 (projet Pégase).
+- Attendu : aucune étiquette automatique ; C doit choisir lui-même (étiquetage obligatoire du lab manuel). C'est le contraste à montrer avec M2.
+
+## M10 — Dans Outlook, avant l'envoi (côté client)
 
 - De : A, nouveau message dans Outlook pour Windows ou Outlook sur le web
-- Corps : coller « Numéro de sécurité sociale : 1840575112345 78 »
-- Attendu : bandeau de recommandation C2 - Confidentiel > Marquage uniquement avant l'envoi.
+- Corps : « Point sur le projet Saturne »
+- Attendu : C3 - Très confidentiel > Détection automatique appliquée dans le message, avant l'envoi. Même essai avec le compte C : rien.

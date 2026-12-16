@@ -6,10 +6,10 @@
     et le résultat est comparé à tests/documents/attendus.json. Dans un second temps : les traces d'audit.
 
 .DESCRIPTION
-    À lancer sur un poste Windows de test, avec un compte PILOTE (membre de GRP-LBL-Pilote),
+    À lancer sur un poste Windows de test, avec un compte du SEGMENT AUTOMATIQUE (membre de GRP-ALB-Pilote, pas du lab manuel),
     dans Windows PowerShell 5.1 (powershell.exe), le client Microsoft Purview Information Protection installé.
     Prérequis : étiquettes visibles dans Office pour ce compte ; conditions d'étiquetage Office configurées dans le
-    portail (pas-à-pas P03) et propagées ; type « LAB - Code projet sensible » importé.
+    portail (pas-à-pas P03) et propagées ; types « LAB - Projet … » importés.
 
     Étapes :
       1. Exporter l'inventaire (administrateur) : ./scripts/Get-AutoLabelInventory.ps1 -OutputPath ./preuves

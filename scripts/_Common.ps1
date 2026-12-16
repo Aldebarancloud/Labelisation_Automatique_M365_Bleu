@@ -16,7 +16,7 @@ function Get-LabConnectParams([hashtable]$Bound) {
 
 function Write-LabResults([object[]]$Results) {
     $colors = @{ 'Créé' = 'Green'; 'Mis à jour' = 'Green'; 'OK' = 'Green'; 'Supprimé' = 'Green'; 'Existant' = 'Gray'; 'Absent' = 'Gray'
-        'À créer' = 'Cyan'; 'À mettre à jour' = 'Cyan'; 'À supprimer' = 'Cyan'; 'Ignoré' = 'Yellow'; 'Activé' = 'Green'; 'Simulation' = 'Green'; 'Désactivé' = 'Green'; 'À activer' = 'Cyan'; 'À simuler' = 'Cyan'; 'À désactiver' = 'Cyan'; 'Présent' = 'Green'; 'Info' = 'Gray'; 'À vérifier' = 'Yellow'; 'Échec' = 'Red' }
+        'À créer' = 'Cyan'; 'À mettre à jour' = 'Cyan'; 'À supprimer' = 'Cyan'; 'Ignoré' = 'Yellow'; 'Activé' = 'Green'; 'Simulation' = 'Green'; 'Désactivé' = 'Green'; 'À activer' = 'Cyan'; 'À simuler' = 'Cyan'; 'À désactiver' = 'Cyan'; 'Présent' = 'Green'; 'Conservé' = 'Green'; 'Info' = 'Gray'; 'À vérifier' = 'Yellow'; 'Échec' = 'Red' }
     foreach ($r in $Results) {
         $c = if ($colors.ContainsKey($r.Action)) { $colors[$r.Action] } else { 'White' }
         Write-Host ('  {0,-15} {1,-16} {2,-36} {3}' -f $r.Action, $r.Type, $r.Name, $r.Detail) -ForegroundColor $c

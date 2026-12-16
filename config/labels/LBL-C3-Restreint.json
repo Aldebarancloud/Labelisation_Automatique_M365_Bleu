@@ -1,0 +1,34 @@
+{
+  "Name": "LBL-C3-Restreint",
+  "DisplayName": "Restreint (chiffré)",
+  "ParentId": "LBL-C3",
+  "Tooltip": "Le plus haut niveau : très confidentiel et chiffré, lecture et modification par les seuls comptes de l'organisation, sans impression, copie ni transfert (projet Pégase).",
+  "Comment": "Lab labellisation automatique — plus haut niveau du lab, chiffrement par modèle (utilisable par l'étiquetage automatique d'Exchange, OneDrive et SharePoint). Publiée au seul GRP-ALB-Pilote (segment automatique) par POL-LBL-PiloteAuto.",
+  "ContentType": [
+    "File",
+    "Email"
+  ],
+  "AdvancedSettings": {
+    "color": "#7B1FA2"
+  },
+  "ApplyContentMarkingHeaderEnabled": true,
+  "ApplyContentMarkingHeaderText": "C3 - TRÈS CONFIDENTIEL — RESTREINT",
+  "ApplyContentMarkingHeaderAlignment": "Center",
+  "ApplyContentMarkingHeaderFontSize": 10,
+  "ApplyContentMarkingHeaderFontColor": "#7B1FA2",
+  "ApplyContentMarkingFooterEnabled": true,
+  "ApplyContentMarkingFooterText": "C3 - RESTREINT — chiffré, ne pas imprimer, copier ni transférer",
+  "ApplyContentMarkingFooterAlignment": "Left",
+  "ApplyContentMarkingFooterFontSize": 8,
+  "ApplyContentMarkingFooterFontColor": "#7B1FA2",
+  "ApplyWaterMarkingEnabled": true,
+  "ApplyWaterMarkingText": "C3 - TRÈS CONFIDENTIEL — RESTREINT",
+  "ApplyWaterMarkingLayout": "Diagonal",
+  "ApplyWaterMarkingFontSize": 48,
+  "ApplyWaterMarkingFontColor": "#7B1FA2",
+  "EncryptionEnabled": true,
+  "EncryptionProtectionType": "Template",
+  "EncryptionRightsDefinitions": "{{organizationDomain}}:VIEW,VIEWRIGHTSDATA,DOCEDIT,EDIT,REPLY,REPLYALL,OBJMODEL",
+  "EncryptionContentExpiredOnDateInDaysOrNever": "Never",
+  "EncryptionOfflineAccessDays": 3
+}

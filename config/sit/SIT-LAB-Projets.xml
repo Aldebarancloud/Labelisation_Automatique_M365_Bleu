@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-16"?>
+<RulePackage xmlns="http://schemas.microsoft.com/office/2011/mce">
+  <RulePack id="a0b4e38a-b52c-4546-949f-b631905b1aaa">
+    <Version major="2" minor="0" build="0" revision="0"/>
+    <Publisher id="3d57f58e-a1a8-4628-95a1-0165aef09fd9"/>
+    <Details defaultLangCode="fr-fr">
+      <LocalizedDetails langcode="fr-fr">
+        <PublisherName>Lab labellisation automatique</PublisherName>
+        <Name>LAB-ALB Rule Pack</Name>
+        <Description>Noms de code des projets sensibles du lab de labellisation automatique (Pégase, Saturne, Delta, Doliprane).</Description>
+      </LocalizedDetails>
+    </Details>
+  </RulePack>
+  <Rules>
+    <Entity id="1771a5b8-470e-4909-888d-afe1b209cf88" patternsProximity="300" recommendedConfidence="85">
+      <Pattern confidenceLevel="75">
+        <IdMatch idRef="Keyword_lab_projet_pegase"/>
+      </Pattern>
+      <Pattern confidenceLevel="85">
+        <IdMatch idRef="Keyword_lab_projet_pegase"/>
+        <Match idRef="Keyword_lab_projet_contexte"/>
+      </Pattern>
+    </Entity>
+    <Entity id="6c0f4b8e-2d3a-4b7e-9c1d-5e8f7a6b4c21" patternsProximity="300" recommendedConfidence="85">
+      <Pattern confidenceLevel="75">
+        <IdMatch idRef="Keyword_lab_projet_saturne"/>
+      </Pattern>
+      <Pattern confidenceLevel="85">
+        <IdMatch idRef="Keyword_lab_projet_saturne"/>
+        <Match idRef="Keyword_lab_projet_contexte"/>
+      </Pattern>
+    </Entity>
+    <Entity id="b2e9d4a7-8f1c-4e3b-a5d6-7c9e0f1a2b34" patternsProximity="300" recommendedConfidence="85">
+      <Pattern confidenceLevel="75">
+        <IdMatch idRef="Keyword_lab_projet_delta"/>
+      </Pattern>
+      <Pattern confidenceLevel="85">
+        <IdMatch idRef="Keyword_lab_projet_delta"/>
+        <Match idRef="Keyword_lab_projet_contexte"/>
+      </Pattern>
+    </Entity>
+    <Entity id="e4c7a1f9-3b6d-4f2e-8a5c-1d9b7e3f6a85" patternsProximity="300" recommendedConfidence="85">
+      <Pattern confidenceLevel="75">
+        <IdMatch idRef="Keyword_lab_projet_doliprane"/>
+      </Pattern>
+      <Pattern confidenceLevel="85">
+        <IdMatch idRef="Keyword_lab_projet_doliprane"/>
+        <Match idRef="Keyword_lab_projet_contexte"/>
+      </Pattern>
+    </Entity>
+    <Keyword id="Keyword_lab_projet_pegase">
+      <Group matchStyle="word">
+        <Term>Pégase</Term>
+        <Term>Pegase</Term>
+      </Group>
+    </Keyword>
+    <Keyword id="Keyword_lab_projet_saturne">
+      <Group matchStyle="word">
+        <Term>Saturne</Term>
+      </Group>
+    </Keyword>
+    <Keyword id="Keyword_lab_projet_delta">
+      <Group matchStyle="word">
+        <Term>Delta</Term>
+      </Group>
+    </Keyword>
+    <Keyword id="Keyword_lab_projet_doliprane">
+      <Group matchStyle="word">
+        <Term>Doliprane</Term>
+      </Group>
+    </Keyword>
+    <Keyword id="Keyword_lab_projet_contexte">
+      <Group matchStyle="word">
+        <Term>projet</Term>
+        <Term>programme</Term>
+        <Term>nom de code</Term>
+        <Term>comité de pilotage</Term>
+        <Term>comité stratégique</Term>
+      </Group>
+    </Keyword>
+    <LocalizedStrings>
+      <Resource idRef="1771a5b8-470e-4909-888d-afe1b209cf88">
+        <Name default="true" langcode="fr-fr">LAB - Projet Pégase</Name>
+        <Description default="true" langcode="fr-fr">Mention du projet Pégase (niveau visé : C3 - Très confidentiel > Restreint). Confiance élevée si « projet », « programme », « nom de code » ou « comité » figure à moins de 300 caractères.</Description>
+      </Resource>
+      <Resource idRef="6c0f4b8e-2d3a-4b7e-9c1d-5e8f7a6b4c21">
+        <Name default="true" langcode="fr-fr">LAB - Projet Saturne</Name>
+        <Description default="true" langcode="fr-fr">Mention du projet Saturne (niveau visé : C3 - Très confidentiel). Confiance élevée si « projet », « programme », « nom de code » ou « comité » figure à moins de 300 caractères.</Description>
+      </Resource>
+      <Resource idRef="b2e9d4a7-8f1c-4e3b-a5d6-7c9e0f1a2b34">
+        <Name default="true" langcode="fr-fr">LAB - Projet Delta</Name>
+        <Description default="true" langcode="fr-fr">Mention du projet Delta (niveau visé : C2 - Confidentiel). Confiance élevée si « projet », « programme », « nom de code » ou « comité » figure à moins de 300 caractères.</Description>
+      </Resource>
+      <Resource idRef="e4c7a1f9-3b6d-4f2e-8a5c-1d9b7e3f6a85">
+        <Name default="true" langcode="fr-fr">LAB - Projet Doliprane</Name>
+        <Description default="true" langcode="fr-fr">Mention du projet Doliprane (niveau visé : C1 - Interne). Confiance élevée si « projet », « programme », « nom de code » ou « comité » figure à moins de 300 caractères.</Description>
+      </Resource>
+    </LocalizedStrings>
+  </Rules>
+</RulePackage>

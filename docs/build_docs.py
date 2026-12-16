@@ -24,92 +24,92 @@ NS = {"m": "http://schemas.microsoft.com/office/2011/mce"}
 # (id, bloc, profils, test, étapes, résultat attendu, preuve à capturer)
 TESTS = [
     ("T01", "Préparation", "tous", "Contrôle du tenant",
-     "./scripts/Test-AutoLabelTenant.ps1 -Auth Existing -OrganizationDomain <domaine> -SharePointSiteUrl <site du lab>",
-     "Aucune ligne en Échec : cmdlets d'étiquetage automatique disponibles (licence), audit activé, types intégrés présents, étiquettes activées pour SharePoint et OneDrive.",
+     "./scripts/Test-AutoLabelTenant.ps1 -Auth Existing -OrganizationDomain <domaine> -SharePointSiteUrl <site du lab automatique>",
+     "Aucune ligne en Échec : cmdlets d'étiquetage automatique disponibles (licence), audit activé, types intégrés présents, étiquettes activées pour SharePoint et OneDrive, segment GRP-ALB-Pilote distinct de GRP-LBL-Pilote (aucun compte commun).",
      "Sortie du script."),
-    ("T02", "Préparation", "tous", "Type d'information sensible personnalisé",
-     "Après le déploiement : Get-DlpSensitiveInformationType 'LAB - Code projet sensible' ; portail Purview > Classification des données > Types d'informations sensibles > LAB - Code projet sensible > Tester, avec Compte-rendu-projet-ORION.docx puis Note-de-service.docx.",
-     "Le type existe ; le test trouve PRJ-ORIO-2027 (confiance élevée) dans le compte rendu et rien dans la note de service.",
-     "Capture du résultat du test dans le portail."),
-    ("T03", "Préparation", "tous", "Stratégies créées en simulation",
+    ("T02", "Préparation", "tous", "Types sensibles des projets",
+     "Après le déploiement : Get-DlpSensitiveInformationType 'LAB - Projet*' ; portail Purview > Classification des données > Types d'informations sensibles > LAB - Projet Pégase > Tester, avec Strategie-projet-Pegase.docx ; LAB - Projet Delta avec Compte-rendu-projet-Delta.docx puis Note-de-service.docx.",
+     "Quatre types présents ; Pégase et Delta trouvés en confiance élevée dans leurs documents ; le « delta » de la note de service seulement en confiance moyenne, donc ignoré par les règles (confiance 85 exigée).",
+     "Capture des résultats de test dans le portail."),
+    ("T03", "Préparation", "tous", "Segment et stratégies créés",
      "./scripts/Get-AutoLabelInventory.ps1 -Auth Existing -OutputPath ./preuves",
-     "Trois stratégies POL-ALB-* en TestWithoutNotifications, sept règles RGL-ALB-* (cinq sans site SharePoint), portée : groupe pilote et site du lab ; type « LAB - Code projet sensible » présent.",
+     "POL-LBL-PiloteAuto publie 12 étiquettes (8 en marquage-seul) à GRP-ALB-Pilote ; POL-LBL-Pilote du lab manuel inchangée ; quatre stratégies POL-ALB-* en TestWithoutNotifications, seize règles (douze sans site SharePoint) ; ordre des étiquettes OK.",
      "Fichiers inventaire-* du dossier preuves/."),
     ("T04", "Office", "tous", "Conditions d'étiquetage Office configurées",
-     "Portail : configurer C2 > Marquage uniquement (recommandée) et C3 > Marquage uniquement (automatique) selon 03-configuration.md ; relancer l'inventaire.",
-     "Lignes « Conditions Office » à Présent pour LBL-C2-Marquage et LBL-C3-Marquage.",
+     "Portail : configurer C2 > Détection automatique, C3 > Détection automatique et C3 > Restreint selon 03-configuration.md ; relancer l'inventaire.",
+     "Lignes « Conditions Office » à Présent (C3 > Restreint Ignoré en marquage-seul).",
      "Capture de la page Étiquetage automatique d'une étiquette ; inventaire."),
-    ("T05", "Office", "tous", "Recommandation dans Word",
-     "Compte pilote A : ouvrir une copie de Fiche-client.docx dans Word (bureau), modifier une ligne.",
-     "Bandeau « étiquette recommandée » C2 - Confidentiel > Marquage uniquement, avec Afficher le contenu sensible ; l'utilisateur accepte ou ignore.",
-     "Capture du bandeau de recommandation."),
-    ("T06", "Office", "tous", "Application automatique dans Word",
-     "Ouvrir une copie de Compte-rendu-projet-ORION.docx, modifier, enregistrer.",
-     "C3 - Très confidentiel > Marquage uniquement appliquée automatiquement, notification affichée ; en-tête et filigrane C3.",
+    ("T05", "Office", "tous", "Projet Delta et données personnelles (C2)",
+     "Compte A : ouvrir des copies de Compte-rendu-projet-Delta.docx et de Fiche-client.docx dans Word, modifier, enregistrer.",
+     "C2 - Confidentiel > Détection automatique appliquée, notification affichée ; en-tête et pied de page C2.",
      "Capture de la notification et des marquages."),
-    ("T07", "Office", "tous", "L'étiquette par défaut (C1) est remplacée",
-     "Nouveau document Word (C1 - Interne par défaut) : saisir « Point sur le projet PRJ-TEST-0001 ».",
-     "C1 est remplacée par C3 - Très confidentiel > Marquage uniquement sans action de l'utilisateur.",
-     "Capture de la barre de titre avant et après."),
-    ("T08", "Office", "tous", "Une étiquette choisie à la main est respectée",
-     "Nouveau document : choisir soi-même C0 - Public (justification), puis saisir un code projet.",
-     "Aucun changement automatique : l'étiquette choisie par l'utilisateur n'est pas remplacée.",
-     "Capture de la barre de titre."),
-    ("T09", "Office", "tous", "Excel et PowerPoint",
-     "Ouvrir des copies de Export-RH.xlsx et Comite-strategique-ORION.pptx, modifier, enregistrer.",
-     "C3 - Très confidentiel > Marquage uniquement appliquée automatiquement aux deux fichiers.",
+    ("T06", "Office", "tous", "Projet Saturne dans PowerPoint, fichier de masse dans Excel (C3)",
+     "Ouvrir des copies de Comite-projet-Saturne.pptx et Export-RH.xlsx, modifier, enregistrer.",
+     "C3 - Très confidentiel > Détection automatique appliquée aux deux fichiers ; en-tête et filigrane C3.",
      "Capture de chaque application."),
+    ("T07", "Office", "tous", "Projet Pégase : le plus haut niveau",
+     "Ouvrir une copie de Strategie-projet-Pegase.docx, modifier, enregistrer ; essayer d'imprimer et de copier un paragraphe.",
+     "C3 - Très confidentiel > Restreint (chiffré) appliquée automatiquement ; impression et copie impossibles. En marquage-seul : C3 > Détection automatique.",
+     "Capture de l'étiquette et de l'impression refusée."),
+    ("T08", "Office", "tous", "Étiquette par défaut remplacée, choix manuel respecté",
+     "Nouveau document (C1 par défaut) : saisir « Point sur le projet Saturne ». Puis nouveau document : choisir soi-même C0 - Public, saisir la même phrase.",
+     "Premier document : C1 remplacée par C3 > Détection automatique. Second : C0 conservée (un choix manuel n'est jamais remplacé).",
+     "Captures de la barre de titre."),
+    ("T09", "Office", "tous", "Projet Doliprane et faux positif",
+     "Ouvrir des copies de Note-projet-Doliprane.docx et Note-de-service.docx, modifier, enregistrer.",
+     "Aucun changement : Doliprane relève de C1, déjà l'étiquette par défaut ; « delta » sans contexte ne déclenche rien.",
+     "Capture de la barre de titre."),
     ("T10", "Office", "tous", "Outlook",
-     "Outlook (bureau ou web), compte A : nouveau message, coller le numéro de sécurité sociale du modèle M6 ; puis un autre message avec PRJ-ORIO-2027 dans le corps.",
-     "Recommandation C2 pour le premier message ; C3 automatique pour le second, avant l'envoi.",
-     "Captures des deux messages."),
-    ("T11", "Office", "tous", "Batterie automatisée côté client",
+     "Outlook, compte A : nouveau message avec « Point sur le projet Saturne » dans le corps (modèle M10).",
+     "C3 > Détection automatique appliquée avant l'envoi.",
+     "Capture du message."),
+    ("T11", "Comparaison", "tous", "Même scénario dans le lab manuel",
+     "Compte C (GRP-LBL-Pilote) : refaire T05, T07 et T10 avec les mêmes documents.",
+     "Aucune étiquette automatique : C choisit lui-même (étiquetage obligatoire du lab manuel) ; « Détection automatique » et « Restreint » ne lui sont pas proposées.",
+     "Captures côte à côte A / C."),
+    ("T12", "Office", "tous", "Batterie automatisée côté client",
      "Poste Windows, compte A : powershell.exe -File .\\scripts\\Invoke-AutoLabelTestBattery.ps1 -InventoryPath <CSV>",
-     "B01 à B11 OK (B10, le PDF, Ignoré).",
+     "B01 à B13 OK (B12, le PDF, Ignoré).",
      "Rapport resultats-batterie.md."),
-    ("T12", "Simulation", "tous", "Exchange en simulation",
-     "Pendant la simulation : envoyer M1 à M5 (tests/documents/Courriels.md). Après la fin de la simulation : portail > Stratégies d'étiquetage automatique > chaque stratégie > Éléments à examiner.",
-     "M1 dans POL-ALB-C2-DonneesPerso ; M2 et M3 dans POL-ALB-C3-Messagerie (M3 aussi dans la C2) ; ni M4 ni M5 ; aucun message réellement étiqueté.",
+    ("T13", "Simulation", "tous", "Exchange en simulation",
+     "Pendant la simulation : envoyer M1 à M9 (tests/documents/Courriels.md). Après la fin : portail > Stratégies d'étiquetage automatique > chaque stratégie > Éléments à examiner.",
+     "M1 et M5 dans POL-ALB-C2-Delta ; M2 dans POL-ALB-C3-Pegase ; M3 et M4 dans POL-ALB-C3-Saturne ; M6 dans POL-ALB-C1-Doliprane ; ni M7, ni M8, ni M9.",
      "Capture des éléments à examiner de chaque stratégie."),
-    ("T13", "Simulation", "tous", "OneDrive en simulation",
-     "Avant ou pendant la simulation : déposer tous les documents d'essai dans le OneDrive du compte A ; relancer la simulation si nécessaire (Set-AutoLabelMode.ps1 -Mode Simulation).",
-     "Fiche-client, Dossier-salarie, Releve-bancaire (si PDF activés) en C2 ; Compte-rendu, Export-RH, Comite-strategique en C3 ; pas la note de service.",
+    ("T14", "Simulation", "tous", "OneDrive et SharePoint en simulation",
+     "Avant ou pendant la simulation : déposer les documents d'essai dans le OneDrive de A et dans le site du lab ; relancer la simulation si nécessaire (Set-AutoLabelMode.ps1 -Mode Simulation).",
+     "Correspondances conformes à la matrice ; pas la note de service.",
      "Capture des éléments à examiner."),
-    ("T14", "Simulation", "tous", "SharePoint en simulation",
-     "Déposer les documents d'essai dans le site du lab ; examiner la simulation.",
-     "Mêmes correspondances que T13 ; aucun autre site concerné.",
-     "Capture des éléments à examiner."),
-    ("T15", "Portée", "tous", "Hors périmètre",
-     "Compte hors pilote : envoyer M5, déposer Fiche-client.docx dans son OneDrive.",
-     "Aucune correspondance dans la simulation pour ce compte.",
+    ("T15", "Comparaison", "tous", "Hors segment",
+     "Comptes C (lab manuel) et H : déposer Strategie-projet-Pegase.docx dans leur OneDrive ; envoyer M9 et M8.",
+     "Aucune correspondance pour ces comptes : seul le segment GRP-ALB-Pilote est concerné.",
      "Capture des éléments à examiner (absence)."),
     ("T16", "Application", "tous", "Passage en application",
      "./scripts/Set-AutoLabelMode.ps1 -Mode Enable -Auth Existing -Apply (après examen de la simulation).",
-     "Les trois stratégies passent en Enable ; une stratégie jamais simulée est refusée.",
+     "Les quatre stratégies passent en Enable ; une stratégie jamais simulée est refusée.",
      "Sortie du script et inventaire."),
     ("T17", "Application", "tous", "Courriels étiquetés",
-     "Renvoyer M1 et M2 ; ouvrir les messages reçus avec B.",
-     "M1 : C2 - Confidentiel > Tous les collaborateurs (repli : Marquage uniquement) ; M2 : C3 > Destinataires spécifiques, Transférer indisponible (repli : Marquage uniquement) ; marquages d'en-tête sur le message.",
+     "Renvoyer M1, M2 et M6 ; ouvrir les messages reçus avec B.",
+     "M1 : C2 > Tous les collaborateurs (repli : Détection automatique) ; M2 : C3 > Restreint, transfert, impression et copie impossibles (repli : Détection automatique) ; M6 : C1 - Interne.",
      "Captures côté destinataire."),
     ("T18", "Application", "tous", "Fichiers étiquetés au repos",
-     "Après application (prévoir plusieurs heures) : colonne Sensibilité de la bibliothèque OneDrive et du site du lab.",
-     "Étiquettes conformes à la matrice ; la note de service reste sans étiquette ; aucun marquage visuel ajouté au contenu par le service.",
+     "Après application (prévoir plusieurs heures) : colonne Sensibilité de la bibliothèque OneDrive de A et du site du lab.",
+     "Étiquettes conformes à la matrice : Pégase en C3 Restreint, Saturne et Export-RH en C3, Delta et données personnelles en C2, Doliprane en C1 ; note de service sans étiquette ; aucun marquage visuel ajouté par le service.",
      "Capture de la bibliothèque avec la colonne Sensibilité."),
     ("T19", "Application", "tous", "Priorité entre stratégies",
-     "Export-RH.xlsx correspond à la fois à la stratégie C2 et à la stratégie C3.",
-     "Le fichier porte C3 - Très confidentiel (l'étiquette la plus sensible l'emporte).",
+     "Export-RH.xlsx correspond aux stratégies C2 (données personnelles) et C3 (fichier de masse).",
+     "Le fichier porte C3 > Détection automatique (l'étiquette la plus sensible l'emporte).",
      "Capture des propriétés du fichier."),
     ("T20", "Application", "tous", "Étiquette manuelle non remplacée par le service",
-     "Avant application : étiqueter à la main une copie de Fiche-client.docx en C1 - Interne et la déposer dans OneDrive.",
-     "Après application, le fichier reste en C1 (une étiquette posée à la main n'est pas remplacée par défaut).",
+     "Avant application : étiqueter à la main une copie de Compte-rendu-projet-Delta.docx en C1 - Interne et la déposer dans OneDrive.",
+     "Après application, le fichier reste en C1.",
      "Capture des propriétés du fichier."),
     ("T21", "Suivi", "tous", "Explorateur d'activités et audit",
-     "Portail : Explorateur d'activités, activité Étiquette de sensibilité appliquée ; ou Invoke-AutoLabelTestBattery.ps1 -AuditSince <heure>.",
-     "Événements des comptes pilotes, avec la méthode d'application automatique ; B20 OK.",
+     "Portail : Explorateur d'activités, activité Étiquette de sensibilité appliquée, comptes A, B et C ; ou Invoke-AutoLabelTestBattery.ps1 -AuditSince <heure>.",
+     "Étiquetages automatiques pour A et B seulement ; pour C, des étiquetages manuels. B20 OK.",
      "Export ou capture de l'explorateur d'activités."),
-    ("T22", "Fin de lab", "tous", "Retrait",
-     "./scripts/Remove-AutoLabeling.ps1 -Auth Existing -Apply (ajouter -IncludeLabels seulement si le lab manuel n'utilise plus les étiquettes).",
-     "Règles, stratégies POL-ALB-* et type personnalisé supprimés (relancer si une suppression attend la fin d'une autre) ; les contenus gardent leurs étiquettes.",
+    ("T22", "Fin de lab", "tous", "Retrait sans toucher au lab manuel",
+     "./scripts/Remove-AutoLabeling.ps1 -Auth Existing -Apply -IncludeLabels",
+     "Règles, stratégies POL-ALB-*, types sensibles, POL-LBL-PiloteAuto et sous-étiquettes du segment supprimés ; étiquettes communes « Conservé » tant que le lab manuel les publie ; POL-LBL-Pilote intacte.",
      "Sortie du script."),
 ]
 PROFILE_TAGS = {"tous": "complet, marquage-seul", "complet": "complet"}
@@ -132,7 +132,7 @@ def label_title(labels, name):
 
 
 def sit_text(items):
-    return " **ou** ".join(f"{s.get('Name') or s.get('name')} ≥ {s.get('minCount')}" for s in items)
+    return " **ou** ".join(f"{s.get('Name') or s.get('name')} ≥ {s.get('minCount')}" + (" (confiance élevée)" if s.get("minConfidence") == "85" or s.get("confidence") == "High" else "") for s in items)
 
 
 def rule_conditions(r):
@@ -177,10 +177,19 @@ def build_configuration():
         d = load(p)
         out.append(f"| `{d['name']}` | {len(d['labels'])} | {len(d.get('autoLabelPolicies', []))} | {d['description']} |")
 
-    out += ["", "## Étiquettes et stratégie de publication", "",
-            "Identiques au lab [Labelisation_Manuelle_M365_Bleu](https://github.com/Aldebarancloud/Labelisation_Manuelle_M365_Bleu) : "
-            "même taxonomie, mêmes noms techniques, même stratégie `POL-LBL-Pilote`. Si le lab manuel est déjà déployé, le "
-            "déploiement les trouve (« Existant ») et ne les modifie pas.", "",
+    out += ["", "## Deux segments en parallèle", "",
+            "| | Lab manuel | Lab automatique (ce dépôt) |", "| --- | --- | --- |",
+            "| Groupe | `GRP-LBL-Pilote` | `GRP-ALB-Pilote` |",
+            "| Stratégie de publication | `POL-LBL-Pilote` | `POL-LBL-PiloteAuto` |",
+            "| Étiquettes publiées | les 9 étiquettes communes | les 9 communes + 3 sous-étiquettes du segment automatique |",
+            "| Étiquetage automatique | aucun | Office et service, d'après le contenu |", "",
+            "Les deux labs peuvent tourner en même temps : un même document traité par un compte de chaque groupe montre la "
+            "différence. Aucun compte ne doit appartenir aux deux groupes (contrôlé par `Test-AutoLabelTenant.ps1`). Les conditions "
+            "d'étiquetage Office sont portées par les sous-étiquettes du segment automatique, que le groupe du lab manuel ne voit pas.", "",
+            "## Étiquettes", "",
+            "Les étiquettes communes sont celles du lab [Labelisation_Manuelle_M365_Bleu](https://github.com/Aldebarancloud/Labelisation_Manuelle_M365_Bleu) : "
+            "s'il est déjà déployé, le déploiement les trouve (« Existant ») et ne les modifie pas. Les trois sous-étiquettes du "
+            "segment automatique sont propres à ce lab.", "",
             "| Nom technique | Affiché | Chiffrement | Profils |", "| --- | --- | --- | --- |"]
     for f in full["labels"]:
         name = pathlib.Path(f).stem
@@ -188,11 +197,13 @@ def build_configuration():
         enc = "—"
         if l.get("EncryptionEnabled"):
             enc = "modèle, organisation, sans expiration" if l.get("EncryptionProtectionType") == "Template" else "défini par l'utilisateur"
+            if l.get("EncryptionProtectionType") == "Template" and "PRINT" not in l.get("EncryptionRightsDefinitions", ""):
+                enc += " ; ni impression, ni copie, ni transfert"
         prof = ", ".join(load(p)["name"] for p in profiles if f in load(p)["labels"])
         out.append(f"| `{name}` | {label_title(labels, name)} | {enc} | {prof} |")
     pol = load(CONFIG / full["policy"])
     s = pol["Settings"]
-    out += ["", f"`{pol['Name']}` publie ces étiquettes au seul groupe pilote, avec **C1 - Interne par défaut** sur les documents, "
+    out += ["", f"`{pol['Name']}` publie ces étiquettes au seul groupe `{full['pilotGroup']['displayName']}`, avec **C1 - Interne par défaut** sur les documents, "
             f"l'étiquetage obligatoire (`mandatory` = {s['mandatory']}) et la justification des baisses de niveau. "
             "L'étiquette par défaut compte ici : quand l'étiquetage obligatoire et l'étiquetage automatique dans Office "
             "s'appliquent au même utilisateur, Office peut demander une étiquette avant que la condition automatique ne se "
@@ -200,7 +211,13 @@ def build_configuration():
             "alors qu'il ne remplace jamais une étiquette choisie à la main."]
 
     # Types sensibles
-    out += ["", "## Type d'information sensible personnalisé", ""]
+    out += ["", "## Projets sensibles et niveaux", "",
+            "| Projet (nom de code) | Niveau | Étiquette appliquée (repli sans chiffrement) |", "| --- | --- | --- |",
+            "| Pégase | le plus haut | C3 - Très confidentiel > Restreint, chiffré (C3 > Détection automatique) |",
+            "| Saturne | C3 | C3 - Très confidentiel > Détection automatique |",
+            "| Delta | C2 | service : C2 > Tous les collaborateurs, chiffré (C2 > Détection automatique) ; Office : C2 > Détection automatique |",
+            "| Doliprane | C1 | C1 - Interne (service seulement : C1 est déjà l'étiquette par défaut dans Office) |", "",
+            "## Types d'informations sensibles personnalisés", ""]
     for rel in full.get("sensitiveTypes", []):
         pk = read_package(CONFIG / rel)
         out += [f"Paquet de règles `{pk['name']}` (version {pk['version']}, fichier [`config/{rel}`](../../config/{rel})).", ""]
@@ -222,16 +239,18 @@ def build_configuration():
     # Stratégies automatiques
     out += ["", "## Stratégies d'étiquetage automatique (côté service)", "",
             "Créées **en simulation** (`TestWithoutNotifications`) : rien n'est étiqueté avant `Set-AutoLabelMode.ps1 -Mode Enable`. "
-            "Une stratégie applique une seule étiquette ; ses règles (une par charge de travail) sont reliées par **ou**, et "
-            "dans une règle les types listés sont aussi reliés par **ou**.", "",
+            "Une stratégie par niveau ; une stratégie applique une seule étiquette ; ses règles (une par charge de travail, plus "
+            "l'objet des courriels) sont reliées par **ou**, et dans une règle les types listés sont aussi reliés par **ou**. "
+            "Les types des projets exigent la confiance élevée (85 : nom de code **et** mot de contexte), pour que « delta » "
+            "seul ne suffise pas.", "",
             "| Stratégie | Étiquette (repli) | Emplacements | Règles et conditions |", "| --- | --- | --- | --- |"]
     for rel in full["autoLabelPolicies"]:
         d = load(CONFIG / rel)
         locs = []
         if "ExchangeLocation" in d:
-            locs.append("Exchange — courriels envoyés par les membres de `GRP-LBL-Pilote`")
+            locs.append("Exchange — courriels envoyés par les membres de `GRP-ALB-Pilote`")
         if "OneDriveLocation" in d:
-            locs.append("OneDrive — comptes membres de `GRP-LBL-Pilote`")
+            locs.append("OneDrive — comptes membres de `GRP-ALB-Pilote`")
         if "SharePointLocation" in d:
             locs.append("SharePoint — site du lab (`-SharePointSiteUrl`)")
         rules = "<br>".join(f"`{r['Name']}` ({r['Workload']}) : {rule_conditions(r)}" for r in d["Rules"])
@@ -245,7 +264,7 @@ def build_configuration():
             "Contraintes vérifiées avant toute écriture : étiquette non parente ; pour OneDrive et SharePoint, chiffrement "
             "par modèle sans expiration uniquement (« Destinataires spécifiques » est réservée à Exchange) ; portée Exchange "
             "et OneDrive restreinte au groupe pilote ; SharePoint limité à des sites nommés ; conditions propres à Exchange "
-            "(objet, destinataires…) refusées ailleurs."]
+            "(objet, destinataires…) refusées ailleurs. Les règles « Objet » cherchent « projet » suivi du nom de code."]
 
     # Conditions Office
     client = load(CONFIG / full["clientAutoLabeling"])
@@ -253,12 +272,12 @@ def build_configuration():
             client["description"], "",
             "| Étiquette | Mode | Conditions (au moins une) | Message à l'utilisateur |", "| --- | --- | --- | --- |"]
     for c in client["conditions"]:
-        conds = " ; ".join(f"{s['name']} ≥ {s['minCount']}" for s in c["sensitiveTypes"])
+        conds = sit_text(c["sensitiveTypes"])
         out.append(f"| {label_title(labels, c['label'])} (`{c['label']}`) | {MODES[c['mode']]} | {conds} | {c['message']} |")
     out += ["", "Mode opératoire : [pas-à-pas P03](../pas-a-pas/P03-Configurer-l-etiquetage-automatique-dans-Office.md).", "",
             "## Groupe pilote", "",
-            f"`{full['pilotGroup']['displayName']}` : {full['pilotGroup']['description']}. Partagé avec le lab manuel ; créé vide "
-            "s'il n'existe pas.", "",
+            f"`{full['pilotGroup']['displayName']}` : {full['pilotGroup']['description']}. Créé vide s'il n'existe pas. Le groupe "
+            f"du lab manuel (`{full['comparisonGroup']}`) n'est jamais modifié.", "",
             "---", "[← Prérequis](02-prerequis.md) · [Sommaire](README.md) · [Déploiement →](04-deploiement.md)", ""]
     (LAB / "03-configuration.md").write_text("\n".join(out), encoding="utf-8")
 
@@ -270,15 +289,16 @@ def build_recette_md():
     out = ["# 06 — Recette", "",
            "> Page générée par `python3 docs/build_docs.py`. La même liste est disponible en fiche Excel à remplir : "
            "[`docs/recette/Recette_Labellisation_Automatique.xlsx`](../recette/Recette_Labellisation_Automatique.xlsx).", "",
-           "Comptes : deux comptes pilotes (A, B), un compte hors pilote (H). Les tests de simulation (T12 à T15) se font "
-           "**pendant** la simulation, qui peut durer jusqu'à 12 heures ; les tests d'application (T17 à T20) peuvent "
-           "demander plusieurs heures après T16. Chaque preuve est collée dans la fiche.", "",
+           "Comptes : A et B dans `GRP-ALB-Pilote` (segment automatique), C dans `GRP-LBL-Pilote` (lab manuel, pour comparer), "
+           "H hors pilote. Les tests de simulation (T13 à T15) se font **pendant** la simulation, qui peut durer jusqu'à "
+           "12 heures ; les tests d'application (T17 à T20) peuvent demander plusieurs heures après T16. Chaque preuve est "
+           "collée dans la fiche.", "",
            "## Matrice des résultats attendus", "",
-           "Source : [`tests/documents/attendus.json`](../../tests/documents/attendus.json). Profil `complet` ; entre parenthèses, l'étiquette du profil `marquage-seul`.", "",
+           "Source : [`tests/documents/attendus.json`](../../tests/documents/attendus.json). Pour un compte du segment automatique, profil `complet` ; entre parenthèses, l'étiquette du profil `marquage-seul`. Pour un compte du lab manuel : aucune étiquette automatique.", "",
            "| Document | Contenu | Office (client) | Service | Stratégie |", "| --- | --- | --- | --- | --- |"]
     for d in att["documents"]:
         c = d["client"]
-        cl = {"Aucune": "aucune", "NonApplicable": "non applicable (PDF)"}.get(c["mode"]) or f"{label_title(labels, c['etiquette'])} — {MODES[c['mode']]}"
+        cl = {"Aucune": "aucune", "NonApplicable": "non applicable (PDF)"}.get(c["mode"]) or f"{label_title(labels, c['etiquette'])} — {MODES[c['mode']]}" + (f" ({label_title(labels, c['repli'])})" if c.get("repli") and c["repli"] != c["etiquette"] else "")
         sv = d["service"]
         se = "aucune" if not sv["etiquette"] else label_title(labels, sv["etiquette"]) + (f" ({label_title(labels, sv['repli'])})" if sv["repli"] != sv["etiquette"] else "")
         out.append(f"| `{d['fichier']}` | {d['contenu']} | {cl} | {se} | {('`' + sv['strategie'] + '`') if sv['strategie'] else '—'} |")
@@ -292,11 +312,11 @@ def build_recette_md():
     for t in TESTS:
         out.append("| " + " | ".join([t[0], t[1], PROFILE_TAGS[t[2]], t[3], t[4].replace("|", "/"), t[5], t[6]]) + " |")
     out += ["", "## Batterie automatisée (côté client)", "",
-            "Les tests B01 à B11 laissent le client Purview Information Protection analyser chaque document d'essai "
+            "Les tests B01 à B13 laissent le client Purview Information Protection analyser chaque document d'essai "
             "(`Set-FileLabel -AutoLabel`) avec les conditions configurées sur les étiquettes, et comparent l'étiquette obtenue "
             "à la matrice ; B20 contrôle l'audit : [`scripts/Invoke-AutoLabelTestBattery.ps1`](../../scripts/Invoke-AutoLabelTestBattery.ps1). "
-            "Mode opératoire : [pas-à-pas P09](../pas-a-pas/P09-Batterie-de-tests-automatisee.md). Une recommandation peut ne pas "
-            "être appliquée en ligne de commande : la batterie accepte alors l'absence d'étiquette, jamais une autre étiquette. "
+            "Mode opératoire : [pas-à-pas P09](../pas-a-pas/P09-Batterie-de-tests-automatisee.md). Elle se lance avec un compte du "
+            "segment automatique ; l'étiquette attendue est celle du profil complet si elle est publiée, sinon l'étiquette de repli. "
             "L'étiquetage côté service ne se teste pas par script : il s'observe dans la simulation et l'explorateur d'activités.", "",
             "---", "[← Exercices](05-exercices.md) · [Sommaire](README.md) · [Exploitation et Bleu →](07-exploitation-et-bleu.md)", ""]
     (LAB / "06-recette.md").write_text("\n".join(out), encoding="utf-8")

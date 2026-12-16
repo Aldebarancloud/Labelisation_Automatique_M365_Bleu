@@ -1,8 +1,10 @@
 ﻿#Requires -Version 7.2
 <#
 .SYNOPSIS
-    Déploie le lab d'étiquetage automatique : groupe pilote, étiquettes et stratégie de publication (taxonomie du lab
-    manuel), type d'information sensible personnalisé, stratégies d'étiquetage automatique EN SIMULATION et leurs règles.
+    Déploie le lab d'étiquetage automatique sur son propre segment : groupe GRP-ALB-Pilote, étiquettes (communes avec le
+    lab manuel, plus trois sous-étiquettes du segment), stratégie de publication POL-LBL-PiloteAuto, types sensibles des
+    projets (Pégase, Saturne, Delta, Doliprane), stratégies d'étiquetage automatique EN SIMULATION et leurs règles.
+    Le lab manuel (GRP-LBL-Pilote, POL-LBL-Pilote) n'est jamais modifié : les deux labs tournent en parallèle.
 
 .DESCRIPTION
     Par défaut le script SIMULE (aucune écriture). Ajoutez -Apply pour écrire sur le tenant.
@@ -83,8 +85,9 @@ if ($Apply) {
     Write-Host @'
 
 Suite :
-  - étiquettes visibles dans Office pour le groupe pilote après propagation (jusqu'à 24 heures) ;
-  - type d'information sensible utilisable dans les stratégies après environ une heure ;
+  - ajoutez les comptes du segment à GRP-ALB-Pilote (jamais un compte du lab manuel), puis relancez Test-AutoLabelTenant.ps1 ;
+  - étiquettes visibles dans Office pour ces comptes après propagation (jusqu'à 24 heures) ;
+  - types d'informations sensibles utilisables après environ une heure ;
   - simulation des stratégies d'étiquetage automatique : jusqu'à 12 heures ; pendant ce temps, envoyez les courriels
     et déposez les documents d'essai (pas-à-pas P06 à P08) ;
   - étiquetage automatique dans Office : à configurer dans le portail (pas-à-pas P03) ;

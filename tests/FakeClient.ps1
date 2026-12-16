@@ -6,7 +6,8 @@
     sensibles du lab avec leurs contrôles (Luhn, modulo 97, clé INSEE) ; il applique ensuite les conditions de
     config/client/etiquetage-office.json. Il vérifie donc aussi que les documents d'essai déclenchent ce qu'ils doivent.
     Options : RecommendAsAutomatic (une recommandation est appliquée), OverrideManual (une étiquette manuelle est remplacée,
-    comportement fautif), IgnoreCustomSit (le type personnalisé n'est pas détecté, comme avant son import).
+    comportement fautif), IgnoreCustomSit (les types personnalisés ne sont pas détectés, comme avant leur import).
+    Une condition dont l'étiquette n'est pas dans le profil (chiffrée, profil marquage-seul) est ignorée.
 #>
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 
@@ -47,7 +48,17 @@ function Get-FakeSensitiveTypes {
     $found = @{}
     $add = { param($n, $v) if (-not $found.ContainsKey($n)) { $found[$n] = [System.Collections.Generic.HashSet[string]]::new() }; $null = $found[$n].Add($v) }
     if (-not $Options.IgnoreCustomSit) {
-        foreach ($m in [regex]::Matches($Text, 'PRJ-[A-Z]{4}-[0-9]{4}')) { & $add 'LAB - Code projet sensible' $m.Value }
+        # Types « LAB - Projet … » : nom de code (mot entier, sans casse) ; confiance élevée si un mot de contexte est à moins de 300 caractères
+        $projects = [ordered]@{ 'Pégase' = '(?i)\bp[ée]gase\b'; 'Saturne' = '(?i)\bsaturne\b'; 'Delta' = '(?i)\bdelta\b'; 'Doliprane' = '(?i)\bdoliprane\b' }
+        foreach ($n in $projects.Keys) {
+            $i = 0
+            foreach ($m in [regex]::Matches($Text, $projects[$n])) {
+                $from = [Math]::Max(0, $m.Index - 300); $to = [Math]::Min($Text.Length, $m.Index + $m.Length + 300)
+                $high = $Text.Substring($from, $to - $from) -match '(?i)\b(projet|programme|nom de code|comité de pilotage|comité stratégique)\b'
+                $i++
+                if ($high) { & $add "LAB - Projet $n" "$i" } else { & $add "LAB - Projet $n (confiance moyenne)" "$i" }
+            }
+        }
     }
     foreach ($m in [regex]::Matches($Text, '(?<!\d)([12]\d{12}) ?(\d{2})(?!\d)')) {
         if ((97 - (Get-FakeMod97 $m.Groups[1].Value)) -eq [int]$m.Groups[2].Value) { & $add 'France Social Security Number (INSEE)' ($m.Groups[1].Value + $m.Groups[2].Value) }
@@ -117,6 +128,7 @@ function Install-FakeClient {
             $best = $null
             foreach ($c in $FakeClient.Spec.conditions) {
                 if ($c.mode -eq 'Recommend' -and -not $FakeClient.Options.RecommendAsAutomatic) { continue }
+                if (-not $FakeClient.Map.ContainsKey($c.label)) { continue }
                 $hit = @($c.sensitiveTypes | Where-Object { $counts[$_.name] -ge [int]$_.minCount })
                 if (-not $hit) { continue }
                 $l = $FakeClient.Labels[$FakeClient.Map[$c.label]]

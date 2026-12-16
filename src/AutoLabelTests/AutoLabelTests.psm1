@@ -94,6 +94,11 @@ function Invoke-AlbTestBattery {
     $out.Add((New-AlbTestResult 'B01' 'Client Purview Information Protection' 'cmdlets disponibles' 'disponibles' 'OK'))
 
     # B02 — étiquettes attendues connues
+    # Étiquette attendue : celle du profil complet si elle est publiée, sinon l'étiquette de repli (profil sans chiffrement)
+    foreach ($d in $exp.documents) {
+        $e = $d.client.etiquette
+        if ($e -and -not $LabelMap.ContainsKey($e) -and $d.client.repli) { $d.client.etiquette = $d.client.repli }
+    }
     $needed = @(@($exp.documents | ForEach-Object { $_.client.etiquette }) + 'LBL-C1' | Where-Object { $_ } | Select-Object -Unique)
     $unknown = @($needed | Where-Object { -not $LabelMap.ContainsKey($_) })
     $o = if ($unknown) { "GUID inconnu : $($unknown -join ', ')" } else { "$($needed.Count) étiquettes résolues : $($needed -join ', ')" }
@@ -124,6 +129,7 @@ function Invoke-AlbTestBattery {
             'Aucune' { $att = 'aucune étiquette (contenu non sensible)' }
             'Automatic' { $att = "$want appliquée automatiquement" }
             'Recommend' { $att = "$want recommandée : appliquée ou laissée à l'utilisateur, jamais une autre" }
+            default { $att = "mode inconnu : $($d.client.mode)" }
         }
         $r = Invoke-AlbAutoLabel $file
         $st = Get-AlbFileState $file $byId
@@ -133,7 +139,7 @@ function Invoke-AlbTestBattery {
             'Recommend' { (-not $st.IsLabeled) -or $st.Label -eq $want }
         }
         $obs = "statut $($r.Status) ; étiquette « $(if ($st.Display) { $st.Display } else { 'aucune' }) »$(if ($r.Comment) { " ; $($r.Comment)" })"
-        if ($d.client.mode -eq 'Recommend' -and -not $st.IsLabeled) { $obs += ' — recommandation à constater dans Word (pas-à-pas P04)' }
+        if ($d.client.mode -eq 'Recommend' -and -not $st.IsLabeled) { $obs += ' — recommandation à constater dans Word' }
         $out.Add((New-AlbTestResult $id "Analyse de $($d.fichier) ($($d.contenu))" $att $obs $(if ($ok) { 'OK' } else { 'KO' }) $d.fichier))
     }
 

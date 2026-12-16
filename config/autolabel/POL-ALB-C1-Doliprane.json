@@ -1,0 +1,64 @@
+{
+  "Name": "POL-ALB-C1-Doliprane",
+  "Comment": "Lab labellisation automatique — projet Doliprane : C1 - Interne (classement de l'existant non étiqueté). Courriels des membres de GRP-ALB-Pilote, leurs OneDrive, site SharePoint du lab.",
+  "ApplySensitivityLabel": "LBL-C1",
+  "Mode": "TestWithoutNotifications",
+  "ExchangeLocation": [
+    "All"
+  ],
+  "ExchangeSenderMemberOf": [
+    "{{group:GRP-ALB-Pilote}}"
+  ],
+  "OneDriveLocation": [
+    "All"
+  ],
+  "OneDriveSharedByMemberOf": [
+    "{{group:GRP-ALB-Pilote}}"
+  ],
+  "SharePointLocation": [
+    "{{sharePointSite}}"
+  ],
+  "Rules": [
+    {
+      "Name": "RGL-ALB-C1-Doliprane-EXO",
+      "Workload": "Exchange",
+      "Comment": "Corps du message ou pièce jointe",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Doliprane",
+          "minCount": "1",
+          "minConfidence": "85"
+        }
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C1-Doliprane-EXO-Objet",
+      "Workload": "Exchange",
+      "SubjectMatchesPatterns": [
+        "(?i)projet\\s+(doliprane)\\b"
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C1-Doliprane-ODB",
+      "Workload": "OneDriveForBusiness",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Doliprane",
+          "minCount": "1",
+          "minConfidence": "85"
+        }
+      ]
+    },
+    {
+      "Name": "RGL-ALB-C1-Doliprane-SPO",
+      "Workload": "SharePoint",
+      "ContentContainsSensitiveInformation": [
+        {
+          "Name": "LAB - Projet Doliprane",
+          "minCount": "1",
+          "minConfidence": "85"
+        }
+      ]
+    }
+  ]
+}

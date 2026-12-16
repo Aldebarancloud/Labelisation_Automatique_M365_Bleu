@@ -466,12 +466,13 @@ function Remove-LblDeployment {
     <#
     .SYNOPSIS
         Retire le lab : stratégie d'abord, puis étiquettes (sous-étiquettes avant parents). Groupe pilote avec -RemoveGroup.
+        -Keep : étiquettes à conserver (publiées par la stratégie d'un autre lab).
     .NOTES
         La suppression d'une stratégie se propage en arrière-plan : si une étiquette est encore considérée comme
         publiée, Remove-Label échoue. Relancez simplement plus tard.
     #>
     [CmdletBinding(SupportsShouldProcess)]
-    param([Parameter(Mandatory)][string]$ProfilePath, [switch]$RemoveGroup)
+    param([Parameter(Mandatory)][string]$ProfilePath, [switch]$RemoveGroup, [string[]]$Keep = @())
     $prof = Read-LblJson $ProfilePath
     $root = Split-Path (Split-Path $ProfilePath -Parent) -Parent
     $defs = @($prof.labels | ForEach-Object { Read-LblJson (Join-Path $root $_) })
@@ -491,6 +492,7 @@ function Remove-LblDeployment {
     $ordered = @($defs | Where-Object { $_.ParentId }) + @($defs | Where-Object { -not $_.ParentId })
     foreach ($d in $ordered) {
         if (-not $d.Name.StartsWith($script:LabelPrefix)) { continue }
+        if ($Keep -contains $d.Name) { $results.Add((New-LblResult 'Étiquette' $d.Name 'Conservé' 'Publiée par une autre stratégie (autre lab)')); continue }
         if (-not $labels.Contains($d.Name)) { $results.Add((New-LblResult 'Étiquette' $d.Name 'Absent' '')); continue }
         if ($PSCmdlet.ShouldProcess($d.Name, 'Supprimer l''étiquette')) {
             try { Remove-Label -Identity $d.Name -Confirm:$false -ErrorAction Stop; $results.Add((New-LblResult 'Étiquette' $d.Name 'Supprimé' '')) }
