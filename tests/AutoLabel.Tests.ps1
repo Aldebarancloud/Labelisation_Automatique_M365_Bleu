@@ -32,14 +32,14 @@ Describe 'Lab labellisation automatique' {
 
 Describe 'Résolution des stratégies' {
     It 'Remplace le site SharePoint et le groupe pilote' {
-        $d = Read-LblJson (Join-Path $root 'config/autolabel/POL-ALB-C2-DonneesPerso.json')
-        $r = (Resolve-AlbPolicy $d @{ Groups = @{ 'GRP-LBL-Pilote' = 'g@contoso.fr' }; SharePointSites = @('https://s/sites/x') }).Definition
+        $d = Read-LblJson (Join-Path $root 'config/autolabel/POL-ALB-C2-Delta.json')
+        $r = (Resolve-AlbPolicy $d @{ Groups = @{ 'GRP-ALB-Pilote' = 'g@contoso.fr' }; SharePointSites = @('https://s/sites/x') }).Definition
         (@($r.SharePointLocation) -join ',') | Should -Be 'https://s/sites/x'
         (@($r.ExchangeSenderMemberOf) -join ',') | Should -Be 'g@contoso.fr'
     }
     It 'Retire SharePoint sans site' {
-        $d = Read-LblJson (Join-Path $root 'config/autolabel/POL-ALB-C2-DonneesPerso.json')
-        $r = Resolve-AlbPolicy $d @{ Groups = @{ 'GRP-LBL-Pilote' = 'g@contoso.fr' }; SharePointSites = @() }
+        $d = Read-LblJson (Join-Path $root 'config/autolabel/POL-ALB-C2-Delta.json')
+        $r = Resolve-AlbPolicy $d @{ Groups = @{ 'GRP-ALB-Pilote' = 'g@contoso.fr' }; SharePointSites = @() }
         $r.SharePointSkipped | Should -BeTrue
         @($r.Definition.Rules | Where-Object Workload -eq 'SharePoint').Count | Should -Be 0
     }
