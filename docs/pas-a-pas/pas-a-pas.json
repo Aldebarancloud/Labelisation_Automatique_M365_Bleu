@@ -251,7 +251,7 @@
     {
       "id": "P05",
       "titre": "Projet Pégase et comparaison avec le lab manuel",
-      "objectif": "Constater le plus haut niveau (C3 Restreint, chiffré) sur Pégase pour le segment automatique, et l'absence de tout étiquetage automatique pour un compte du lab manuel.",
+      "objectif": "Constater le plus haut niveau sur Pégase (C3 Restreint : chiffré pour une liste fermée), qu'un collègue hors de la liste ne peut pas ouvrir, et l'absence de tout étiquetage automatique pour un compte du lab manuel.",
       "tests": [
         "T07",
         "T11"
@@ -276,7 +276,12 @@
           "capture": true
         },
         {
-          "action": "Compte C, sur un second poste ou une session privée : ouvrir les mêmes documents (copies), modifier, enregistrer.",
+          "action": "Envoyer le document étiqueté à B (membre de la liste), puis à C (lab manuel, hors liste).",
+          "attendu": "B l'ouvre ; C reçoit le fichier mais ne peut pas l'ouvrir, bien qu'il soit de la même organisation.",
+          "capture": true
+        },
+        {
+          "action": "Compte C, sur un second poste ou une session privée : ouvrir une copie non étiquetée de Strategie-projet-Pegase.docx et de Compte-rendu-projet-Delta.docx, modifier, enregistrer.",
           "attendu": "Aucune étiquette automatique ; C doit choisir lui-même ; « Détection automatique » et « Restreint » ne figurent pas dans sa liste.",
           "capture": true
         },
@@ -292,13 +297,16 @@
         "plan": [
           "Pégase : C3 Restreint automatique",
           "Impression refusée",
-          "Même document chez le compte C",
+          "Fichier envoyé à B (ouvert) et à C (refusé)",
+          "Même document non étiqueté chez C",
           "Comparaison côte à côte"
         ]
       },
       "attention": [
+        "La liste fermée du lab est le groupe GRP-ALB-Pilote ; pour un vrai cercle d'initiés, remplacez-le par un groupe dédié dans config/labels/LBL-C3-Restreint.json.",
+        "C3 > Destinataires spécifiques n'est pas utilisée : l'utilisateur y choisit les personnes, et le service ne peut pas l'appliquer aux fichiers de OneDrive et SharePoint.",
         "En profil marquage-seul, Pégase reçoit C3 > Détection automatique (pas de chiffrement).",
-        "Le chiffrement accorde les droits au domaine de l'organisation : un compte invité ne peut pas ouvrir le document."
+        "Un changement de membres du groupe peut mettre un moment à être pris en compte par le chiffrement."
       ]
     },
     {
@@ -396,8 +404,8 @@
           "capture": true
         },
         {
-          "action": "Renvoyer M2 ; côté B, ouvrir le message.",
-          "attendu": "C3 > Restreint : transfert, impression et copie indisponibles (repli : Détection automatique).",
+          "action": "Renvoyer M2 à B, puis la variante de M2 à C.",
+          "attendu": "B : C3 > Restreint, transfert, impression et copie indisponibles. C : message reçu mais illisible (hors liste). Repli sans chiffrement : Détection automatique.",
           "capture": true
         },
         {

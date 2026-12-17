@@ -8,7 +8,7 @@ Compte A : ouvrez, modifiez et enregistrez une copie de chaque document.
 
 | Document | Étiquette attendue |
 | --- | --- |
-| `Strategie-projet-Pegase.docx` | C3 > Restreint (chiffré) — essayez d'imprimer : refusé |
+| `Strategie-projet-Pegase.docx` | C3 > Restreint (liste fermée) — essayez d'imprimer : refusé ; envoyez-le à C : il ne peut pas l'ouvrir |
 | `Comite-projet-Saturne.pptx`, `Export-RH.xlsx` | C3 > Détection automatique |
 | `Compte-rendu-projet-Delta.docx`, `Fiche-client.docx`, `Dossier-salarie.docx` | C2 > Détection automatique |
 | `Note-projet-Doliprane.docx` | C1 (par défaut, inchangée) |

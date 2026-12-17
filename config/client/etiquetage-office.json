@@ -63,7 +63,7 @@
           "confidence": "High"
         }
       ],
-      "message": "Projet Pégase détecté : l'étiquette C3 - Restreint (chiffrée) a été appliquée automatiquement."
+      "message": "Projet Pégase détecté : l'étiquette C3 - Restreint (liste fermée, chiffrée) a été appliquée automatiquement."
     }
   ]
 }

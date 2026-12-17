@@ -23,7 +23,7 @@ Quatre projets portent un **nom de code**, chacun associé à un niveau, et quat
 
 | Contenu | Niveau | Office | Service |
 | --- | --- | --- | --- |
-| projet **Pégase** | le plus haut | C3 > **Restreint** (chiffré : ni impression, ni copie, ni transfert) | C3 > Restreint |
+| projet **Pégase** | le plus haut | C3 > **Restreint** : chiffré pour une liste fermée (un groupe), illisible hors liste même dans l'organisation ; ni impression, ni copie, ni transfert | C3 > Restreint |
 | projet **Saturne**, ou 10 numéros de sécurité sociale et plus | C3 | C3 > Détection automatique | C3 > Détection automatique |
 | projet **Delta**, ou une carte bancaire, un IBAN, un numéro de sécurité sociale, un passeport | C2 | C2 > Détection automatique | C2 > **Tous les collaborateurs** (chiffré) |
 | projet **Doliprane** | C1 | — (C1 est déjà l'étiquette par défaut) | C1 - Interne : classe l'existant non étiqueté |
@@ -87,7 +87,7 @@ flowchart LR
 | Conditions Office sur des sous-étiquettes du segment | les conditions vivent sur l'étiquette : sur une étiquette commune, elles toucheraient le lab manuel |
 | Un type sensible par projet, confiance élevée exigée | « Delta » est un mot courant : le nom de code seul ne suffit pas |
 | Une stratégie par niveau | une stratégie n'applique qu'une étiquette ; la plus sensible l'emporte |
-| C3 > Restreint chiffré par modèle | le plus haut niveau doit aussi s'appliquer à OneDrive et SharePoint, qui refusent le chiffrement défini par l'utilisateur |
+| C3 > Restreint chiffré par modèle pour une liste fermée (un groupe) | réserver Pégase à une liste de personnes, y compris sur OneDrive et SharePoint, où le service ne peut pas appliquer C3 > Destinataires spécifiques (liste choisie par l'utilisateur) |
 | Simulation par défaut, stratégies créées en simulation, application refusée sans simulation | rien n'est étiqueté sans deux gestes explicites |
 | Étiquette de repli par stratégie | le profil `marquage-seul` et un tenant sans Azure RMS gardent les mêmes stratégies |
 | Étiquette par défaut C1 conservée | contourne le conflit documenté entre étiquetage obligatoire et étiquetage automatique dans Office |

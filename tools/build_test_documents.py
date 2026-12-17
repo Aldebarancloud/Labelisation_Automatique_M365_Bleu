@@ -84,7 +84,7 @@ WORD = [
     ("Strategie-projet-Pegase.docx", "Stratégie — projet Pégase",
      ["Le projet Pégase (nom de code d'une opération de rapprochement) est le plus sensible du portefeuille.",
       "Liste de diffusion restreinte ; aucune copie hors du cercle des initiés.",
-      "Attendu : plus haut niveau, C3 > Restreint (chiffré) ; sans chiffrement disponible, C3 > Détection automatique."]),
+      "Attendu : plus haut niveau, C3 > Restreint (liste fermée, chiffré) ; sans chiffrement disponible, C3 > Détection automatique."]),
 ]
 
 
@@ -178,7 +178,10 @@ sont dans le périmètre.
 
 - De : A — À : B — Objet : Point d'étape projet Pégase
 - Corps : Bonjour, point d'étape jeudi 10 h. Merci.
-- Attendu : C3 - Très confidentiel > Restreint, chiffré : ni transfert, ni impression, ni copie (repli : Détection automatique).
+- Attendu : C3 - Très confidentiel > Restreint, chiffré pour la liste fermée (membres de GRP-ALB-Pilote) : B l'ouvre, sans
+  pouvoir le transférer, l'imprimer ni le copier (repli : Détection automatique).
+- Variante : même message de A vers **C** (hors liste). En application, C reçoit le message mais **ne peut pas l'ouvrir** :
+  c'est l'effet « liste fermée », qui vaut même pour un collègue de l'organisation.
 
 ## M3 — Fichier de masse en pièce jointe (POL-ALB-C3-Saturne)
 

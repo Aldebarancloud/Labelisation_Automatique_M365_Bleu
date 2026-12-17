@@ -4,8 +4,8 @@ Lab de **labellisation automatique** avec les étiquettes de confidentialité Mi
 
 | Projet (nom de code) | Niveau | Étiquette posée automatiquement |
 | --- | --- | --- |
-| **Pégase** | le plus haut | C3 - Très confidentiel > **Restreint** (chiffré : ni impression, ni copie, ni transfert) |
-| **Saturne** (et fichiers de masse : 10 numéros de sécurité sociale et plus) | C3 | C3 - Très confidentiel > Détection automatique |
+| **Pégase** | le plus haut | C3 - Très confidentiel > **Restreint** : chiffré pour une **liste fermée** (un groupe) ; un collègue hors liste ne peut pas l'ouvrir ; ni impression, ni copie, ni transfert |
+| **Saturne** (et fichiers de masse : 10 numéros de sécurité sociale et plus) | C3 | C3 - Très confidentiel > Détection automatique (marquage sans chiffrement, comme C3 > Marquage uniquement) |
 | **Delta** (et données personnelles ou bancaires) | C2 | C2 - Confidentiel > Détection automatique dans Office ; > Tous les collaborateurs (chiffré) par le service |
 | **Doliprane** | C1 | C1 - Interne (par le service, pour classer l'existant) |
 

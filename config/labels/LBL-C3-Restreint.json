@@ -1,9 +1,9 @@
 {
   "Name": "LBL-C3-Restreint",
-  "DisplayName": "Restreint (chiffré)",
+  "DisplayName": "Restreint (liste fermée)",
   "ParentId": "LBL-C3",
-  "Tooltip": "Le plus haut niveau : très confidentiel et chiffré, lecture et modification par les seuls comptes de l'organisation, sans impression, copie ni transfert (projet Pégase).",
-  "Comment": "Lab labellisation automatique — plus haut niveau du lab, chiffrement par modèle (utilisable par l'étiquetage automatique d'Exchange, OneDrive et SharePoint). Publiée au seul GRP-ALB-Pilote (segment automatique) par POL-LBL-PiloteAuto.",
+  "Tooltip": "Le plus haut niveau : très confidentiel, chiffré, lisible par les seuls membres de la liste du projet (GRP-ALB-Pilote dans le lab). Un collègue hors de la liste ne peut pas l'ouvrir ; ni impression, ni copie, ni transfert (projet Pégase).",
+  "Comment": "Lab labellisation automatique — plus haut niveau du lab. Chiffrement par modèle réservé à une liste fermée (un groupe), et non à toute l'organisation : seule forme de chiffrement « réservé à une liste » que l'étiquetage automatique peut appliquer aux fichiers de OneDrive et SharePoint (C3 > Destinataires spécifiques, où l'utilisateur choisit les personnes, ne l'est pas). Publiée au seul GRP-ALB-Pilote par POL-LBL-PiloteAuto.",
   "ContentType": [
     "File",
     "Email"
@@ -17,7 +17,7 @@
   "ApplyContentMarkingHeaderFontSize": 10,
   "ApplyContentMarkingHeaderFontColor": "#7B1FA2",
   "ApplyContentMarkingFooterEnabled": true,
-  "ApplyContentMarkingFooterText": "C3 - RESTREINT — chiffré, ne pas imprimer, copier ni transférer",
+  "ApplyContentMarkingFooterText": "C3 - RESTREINT — liste fermée, ne pas imprimer, copier ni transférer",
   "ApplyContentMarkingFooterAlignment": "Left",
   "ApplyContentMarkingFooterFontSize": 8,
   "ApplyContentMarkingFooterFontColor": "#7B1FA2",
@@ -28,7 +28,7 @@
   "ApplyWaterMarkingFontColor": "#7B1FA2",
   "EncryptionEnabled": true,
   "EncryptionProtectionType": "Template",
-  "EncryptionRightsDefinitions": "{{organizationDomain}}:VIEW,VIEWRIGHTSDATA,DOCEDIT,EDIT,REPLY,REPLYALL,OBJMODEL",
+  "EncryptionRightsDefinitions": "{{group:GRP-ALB-Pilote}}:VIEW,VIEWRIGHTSDATA,DOCEDIT,EDIT,REPLY,REPLYALL,OBJMODEL",
   "EncryptionContentExpiredOnDateInDaysOrNever": "Never",
   "EncryptionOfflineAccessDays": 3
 }

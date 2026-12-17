@@ -26,9 +26,9 @@
 
     _Capture P07-03 à insérer_
 
-4. Renvoyer M2 ; côté B, ouvrir le message.
+4. Renvoyer M2 à B, puis la variante de M2 à C.
 
-    Résultat attendu : C3 > Restreint : transfert, impression et copie indisponibles (repli : Détection automatique).
+    Résultat attendu : B : C3 > Restreint, transfert, impression et copie indisponibles. C : message reçu mais illisible (hors liste). Repli sans chiffrement : Détection automatique.
 
     _Capture P07-04 à insérer_
 

@@ -1,6 +1,6 @@
 {
   "name": "complet",
-  "description": "Labellisation automatique complète sur le segment GRP-ALB-Pilote, distinct du groupe du lab manuel (GRP-LBL-Pilote) pour faire tourner les deux labs en parallèle : taxonomie C0 à C3 du lab manuel plus trois sous-étiquettes du segment automatique (dont C3 > Restreint, chiffrée, le plus haut niveau), types sensibles des projets Pégase (C3 Restreint), Saturne (C3), Delta (C2) et Doliprane (C1), quatre stratégies d'étiquetage automatique en simulation (Exchange, OneDrive, SharePoint) et conditions d'étiquetage dans Office.",
+  "description": "Labellisation automatique complète sur le segment GRP-ALB-Pilote, distinct du groupe du lab manuel (GRP-LBL-Pilote) pour faire tourner les deux labs en parallèle : taxonomie C0 à C3 du lab manuel plus trois sous-étiquettes du segment automatique (dont C3 > Restreint, chiffrée pour une liste fermée, le plus haut niveau), types sensibles des projets Pégase (C3 Restreint), Saturne (C3), Delta (C2) et Doliprane (C1), quatre stratégies d'étiquetage automatique en simulation (Exchange, OneDrive, SharePoint) et conditions d'étiquetage dans Office.",
   "cloud": "Bleu",
   "pilotGroup": {
     "displayName": "GRP-ALB-Pilote",

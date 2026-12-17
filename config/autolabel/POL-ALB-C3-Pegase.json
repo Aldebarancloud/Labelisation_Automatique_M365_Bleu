@@ -1,6 +1,6 @@
 {
   "Name": "POL-ALB-C3-Pegase",
-  "Comment": "Lab labellisation automatique — projet Pégase : plus haut niveau, C3 - Très confidentiel > Restreint (chiffré). Courriels des membres de GRP-ALB-Pilote, leurs OneDrive, site SharePoint du lab.",
+  "Comment": "Lab labellisation automatique — projet Pégase : plus haut niveau, C3 - Très confidentiel > Restreint (liste fermée : seuls les membres de GRP-ALB-Pilote peuvent ouvrir). Courriels des membres de GRP-ALB-Pilote, leurs OneDrive, site SharePoint du lab.",
   "ApplySensitivityLabel": "LBL-C3-Restreint",
   "FallbackLabel": "LBL-C3-Auto",
   "Mode": "TestWithoutNotifications",

@@ -142,7 +142,7 @@ function Get-ScenarioChecks {
                     $_.label -notmatch '-(Auto|Restreint)$' -or $_.mode -notin 'Recommend', 'Automatic' -or -not $_.sensitiveTypes }
             })
     }
-    & $add 'niveaux des projets : Pégase au plus haut (C3 Restreint), Saturne en C3, Delta en C2, Doliprane en C1' {
+    & $add 'niveaux des projets : Pégase au plus haut (C3 Restreint, liste fermée = groupe, ni impression ni copie), Saturne en C3, Delta en C2, Doliprane en C1' {
         $want = @{ 'LAB - Projet Pégase' = 'LBL-C3-Restreint'; 'LAB - Projet Saturne' = 'LBL-C3-Auto'; 'LAB - Projet Delta' = 'LBL-C2-Collaborateurs'; 'LAB - Projet Doliprane' = 'LBL-C1' }
         $ok = $true
         foreach ($f in Get-ChildItem (Join-Path $script:Root 'config/autolabel') -Filter *.json) {
@@ -152,7 +152,9 @@ function Get-ScenarioChecks {
             }
         }
         $profileOrder = @((Read-LblJson (Join-Path $script:Root 'config/profiles/complet.json')).labels | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) })
-        $ok -and $profileOrder[-1] -eq 'LBL-C3-Restreint'
+        $r = Read-LblJson (Join-Path $script:Root 'config/labels/LBL-C3-Restreint.json')
+        $ok -and $profileOrder[-1] -eq 'LBL-C3-Restreint' -and $r.EncryptionProtectionType -eq 'Template' -and
+        $r.EncryptionRightsDefinitions -match '^\{\{group:GRP-ALB-Pilote\}\}:' -and $r.EncryptionRightsDefinitions -notmatch 'organizationDomain|PRINT|EXTRACT|FORWARD'
     }
     & $add 'segment distinct : groupe GRP-ALB-Pilote et stratégie POL-LBL-PiloteAuto, différents de ceux du lab manuel' {
         -not (Get-ScenarioProfiles | Where-Object {
@@ -402,6 +404,7 @@ function Get-ScenarioChecks {
             (@($t.Policies['POL-LBL-Pilote'].Labels) -join ',') -eq $manualBefore -and
             (@($t.Policies['POL-LBL-Pilote'].ExchangeLocation) -join ',') -eq 'grp-lbl-pilote@contoso.fr' -and
             (@($auto.ExchangeLocation) -join ',') -eq 'grp-alb-pilote@contoso.fr' -and
+            $t.Labels['LBL-C3-Restreint'].Params.EncryptionRightsDefinitions -like 'grp-alb-pilote@contoso.fr:VIEW*' -and
             -not (@($t.Policies['POL-LBL-Pilote'].Labels) | Where-Object { $_ -match '-(Auto|Restreint)$' }) -and
             @($auto.Labels | Where-Object { $_ -match '-(Auto|Restreint)$' }).Count -eq 3 -and
             ($s.Labels | Where-Object { $_.Name -eq 'LBL-C2' -and $_.Action -eq 'Existant' })

@@ -48,8 +48,8 @@ TESTS = [
      "C3 - Très confidentiel > Détection automatique appliquée aux deux fichiers ; en-tête et filigrane C3.",
      "Capture de chaque application."),
     ("T07", "Office", "tous", "Projet Pégase : le plus haut niveau",
-     "Ouvrir une copie de Strategie-projet-Pegase.docx, modifier, enregistrer ; essayer d'imprimer et de copier un paragraphe.",
-     "C3 - Très confidentiel > Restreint (chiffré) appliquée automatiquement ; impression et copie impossibles. En marquage-seul : C3 > Détection automatique.",
+     "Ouvrir une copie de Strategie-projet-Pegase.docx, modifier, enregistrer ; essayer d'imprimer et de copier un paragraphe ; envoyer le document à B puis à C.",
+     "C3 - Très confidentiel > Restreint (liste fermée) appliquée automatiquement ; impression et copie impossibles ; envoyé à C (hors liste), le document ne s'ouvre pas. En marquage-seul : C3 > Détection automatique.",
      "Capture de l'étiquette et de l'impression refusée."),
     ("T08", "Office", "tous", "Étiquette par défaut remplacée, choix manuel respecté",
      "Nouveau document (C1 par défaut) : saisir « Point sur le projet Saturne ». Puis nouveau document : choisir soi-même C0 - Public, saisir la même phrase.",
@@ -89,7 +89,7 @@ TESTS = [
      "Sortie du script et inventaire."),
     ("T17", "Application", "tous", "Courriels étiquetés",
      "Renvoyer M1, M2 et M6 ; ouvrir les messages reçus avec B.",
-     "M1 : C2 > Tous les collaborateurs (repli : Détection automatique) ; M2 : C3 > Restreint, transfert, impression et copie impossibles (repli : Détection automatique) ; M6 : C1 - Interne.",
+     "M1 : C2 > Tous les collaborateurs (repli : Détection automatique) ; M2 : C3 > Restreint, transfert, impression et copie impossibles, illisible pour C dans la variante hors liste (repli : Détection automatique) ; M6 : C1 - Interne.",
      "Captures côté destinataire."),
     ("T18", "Application", "tous", "Fichiers étiquetés au repos",
      "Après application (prévoir plusieurs heures) : colonne Sensibilité de la bibliothèque OneDrive de A et du site du lab.",
@@ -196,7 +196,9 @@ def build_configuration():
         l = labels[name]
         enc = "—"
         if l.get("EncryptionEnabled"):
-            enc = "modèle, organisation, sans expiration" if l.get("EncryptionProtectionType") == "Template" else "défini par l'utilisateur"
+            rights = l.get("EncryptionRightsDefinitions", "")
+            who = "organisation" if "organizationDomain" in rights else (f"liste fermée : membres de `{rights.split('{{group:')[1].split('}}')[0]}`" if "{{group:" in rights else "liste")
+            enc = f"modèle, {who}, sans expiration" if l.get("EncryptionProtectionType") == "Template" else "défini par l'utilisateur"
             if l.get("EncryptionProtectionType") == "Template" and "PRINT" not in l.get("EncryptionRightsDefinitions", ""):
                 enc += " ; ni impression, ni copie, ni transfert"
         prof = ", ".join(load(p)["name"] for p in profiles if f in load(p)["labels"])
@@ -213,10 +215,18 @@ def build_configuration():
     # Types sensibles
     out += ["", "## Projets sensibles et niveaux", "",
             "| Projet (nom de code) | Niveau | Étiquette appliquée (repli sans chiffrement) |", "| --- | --- | --- |",
-            "| Pégase | le plus haut | C3 - Très confidentiel > Restreint, chiffré (C3 > Détection automatique) |",
-            "| Saturne | C3 | C3 - Très confidentiel > Détection automatique |",
+            "| Pégase | le plus haut | C3 - Très confidentiel > Restreint : chiffré pour une **liste fermée** (membres de `GRP-ALB-Pilote`), un collègue hors liste ne peut pas ouvrir (repli : C3 > Détection automatique) |",
+            "| Saturne | C3 | C3 - Très confidentiel > Détection automatique : marquage seul, sans chiffrement, comme C3 > Marquage uniquement |",
             "| Delta | C2 | service : C2 > Tous les collaborateurs, chiffré (C2 > Détection automatique) ; Office : C2 > Détection automatique |",
             "| Doliprane | C1 | C1 - Interne (service seulement : C1 est déjà l'étiquette par défaut dans Office) |", "",
+            "Pourquoi pas C3 > Destinataires spécifiques pour Pégase : avec cette étiquette, c'est l'utilisateur qui choisit les "
+            "destinataires au moment de l'étiqueter ; l'étiquetage automatique du service ne peut pas l'appliquer aux fichiers "
+            "de OneDrive et SharePoint. C3 > Restreint fixe la liste à l'avance (un groupe) : même effet — seuls les membres "
+            "de la liste ouvrent le document —, appliqué partout, dans Office comme par le service. Pour une vraie démonstration "
+            "de « cercle des initiés », remplacez `GRP-ALB-Pilote` par un groupe dédié dans `config/labels/LBL-C3-Restreint.json`.", "",
+            "Pourquoi « Détection automatique » et pas C3 > Marquage uniquement pour Saturne : même protection (marquage sans "
+            "chiffrement), mais une sous-étiquette publiée au seul segment automatique, pour que les conditions d'Office ne "
+            "touchent pas le lab manuel.", "",
             "## Types d'informations sensibles personnalisés", ""]
     for rel in full.get("sensitiveTypes", []):
         pk = read_package(CONFIG / rel)
